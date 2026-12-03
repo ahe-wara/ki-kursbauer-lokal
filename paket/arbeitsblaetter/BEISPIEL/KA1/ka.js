@@ -8,7 +8,7 @@ module.exports = {
   zeit: 20,
   karoseiten: 2,
   hinweise: ['Erlaubte Hilfsmittel: Taschenrechner', 'Kein Bleistift!',
-             'Schreiben Sie Ihre Antworten auf die Karo-Seiten am Ende und notieren Sie immer die Aufgabennummer.'],
+             'Schreiben Sie Ihre Antworten auf den Antwortbogen, tragen Sie auf jeder Seite Ihren Namen ein und notieren Sie immer die Aufgabennummer.'],
   aufgaben: [
     {
       thema: 'Ohmsches Gesetz', punkte: 6,

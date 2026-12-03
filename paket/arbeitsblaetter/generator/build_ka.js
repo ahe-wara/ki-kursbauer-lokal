@@ -1,6 +1,6 @@
 // Klassenarbeiten (Kopf BFK · Datum/Name/Klasse, Kasten mit Zeit/Punkten,
-// Aufgaben ohne Antwortfelder hintereinander, danach Karo-Seiten zum Schreiben – wegen KI-Korrektur).
-// Aufruf: node build_ka.js KURS/KA1        → „<Titel>.docx“ und „<Titel> - Lösung.docx“ im Ordner
+// Aufgaben ohne Antwortfelder hintereinander – wegen KI-Korrektur; Karo-Seiten als eigene Datei zum Stapelscannen).
+// Aufruf: node build_ka.js KURS/KA1  → „<Titel>.docx“ (Aufgaben), „<Titel> - Antwortbogen.docx“ (Karo-Seiten), „<Titel> - Lösung.docx“
 const fs = require('fs');
 const path = require('path');
 const { Packer } = require('docx');
@@ -9,15 +9,18 @@ const L = require('./layout');
 const unit = process.argv[2];
 const DIR = path.join(__dirname, '..', unit);
 const K = require(path.join(DIR, 'ka.js'));
-const KAROSEITEN = K.karoseiten || 4;
+// Antwortbogen-Seiten (bis 45 min 4 · bis 60 min 5 · bis 90 min 6 · länger 7); `karoseiten` in ka.js geht vor
+const KAROSEITEN = K.karoseiten || (K.zeit <= 45 ? 4 : K.zeit <= 60 ? 5 : K.zeit <= 90 ? 6 : 7);
 const ZEILEN = K.karozeilen || 45;     // Karo-Zeilen je Seite (A4 abzüglich Kopf, Fuß und Überschrift); bis kurz über den Fuß
 
 const abs = (p) => path.resolve(DIR, p);
+// ki: false – in Klassenarbeiten steht kein KI-Hinweis im Fuß
+const KOPF = { fach: 'BFK', felder: ['Datum:', 'Name:', 'Klasse:'], ki: false, rand: { bottom: 1000 } };
 
 function block(b, loesung, nr) {        // nr: laufender Buchstabe – Teilaufgaben zählen über mehrere Blöcke einer Aufgabe weiter
   const out = [];
   if (b.t) out.push(L.para(L.rich(b.t), { spacing: { after: 100, line: 336 }, keepNext: true }));   // Einleitung bleibt bei den Teilaufgaben
-  // Teilaufgabe: 'Text' oder ['Text', Punkte] – die Punkte stehen am Ende der Frage .
+  // Teilaufgabe: 'Text' oder ['Text', Punkte] – die Punkte stehen am Ende der Frage.
   // keepNext bis zur vorletzten Teilaufgabe: eine Aufgabe bleibt mit Angaben, Bild und Tabelle auf einer Seite
   (b.items || []).forEach((it) => {
     nr.i += 1;
@@ -51,20 +54,26 @@ function doc(loesung) {
     a.bloecke.forEach((b) => kinder.push(...block(b, loesung, nr)));
     kinder.push(L.spacer(120));
   });
-  if (!loesung) {
-    for (let s = 0; s < KAROSEITEN; s++) {
-      kinder.push(L.seitenumbruch());
-      kinder.push(L.para(L.rich(`**Antwortbogen Seite ${s + 1} von ${KAROSEITEN}** – Aufgabennummer immer davorschreiben, z. B. „1 b)“`),
-        { spacing: { before: 0, after: 80 } }));
-      kinder.push(L.grid(ZEILEN));
-    }
+  return L.makeDoc([kinder], {}, KOPF);
+}
+
+// Antwortbogen als eigene Datei: die beschriebenen Bögen lassen sich als Stapel scannen (z. B. für eine KI-gestützte Korrektur).
+// Kein Titelblock – Datum/Name/Klasse steht im Seitenkopf jeder Seite, damit jede gescannte Seite zuzuordnen ist.
+function antwortbogen() {
+  const kinder = [];
+  for (let s = 0; s < KAROSEITEN; s++) {
+    // Seitenzahl „Seite x von y“ steht im Fuß. Umbruch an der Überschrift selbst (ein leerer Umbruch-Absatz kostet eine Zeile)
+    kinder.push(L.para(L.rich(`**Antwortbogen – ${K.nr}** · Aufgabennummer immer davorschreiben, z. B. „1 b)“`),
+      { spacing: { before: 0, after: 80 }, pageBreakBefore: s > 0 }));
+    kinder.push(L.grid(ZEILEN));
   }
-  // ki: false – in Klassenarbeiten steht kein KI-Hinweis im Fuß
-  return L.makeDoc([kinder], {}, { fach: 'BFK', felder: ['Datum:', 'Name:', 'Klasse:'], ki: false, rand: { bottom: 1000 } });
+  // Word braucht nach einer Tabelle am Dokumentende einen Absatz – winzig halten, sonst entsteht eine leere fünfte Seite
+  kinder.push(L.para(L.run('', { size: 2 }), { spacing: { before: 0, after: 0, line: 40, lineRule: 'exact' } }));
+  return L.makeDoc([kinder], {}, KOPF);
 }
 
 (async () => {
-  for (const [datei, d] of [[K.datei, doc(false)], [`${K.datei} - Lösung`, doc(true)]]) {
+  for (const [datei, d] of [[K.datei, doc(false)], [`${K.datei} - Antwortbogen`, antwortbogen()], [`${K.datei} - Lösung`, doc(true)]]) {
     const f = path.join(DIR, `${datei}.docx`);
     fs.writeFileSync(f, await Packer.toBuffer(d));
     console.log('geschrieben:', path.basename(f));

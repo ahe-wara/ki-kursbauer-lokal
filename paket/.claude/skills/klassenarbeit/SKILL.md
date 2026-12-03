@@ -1,6 +1,6 @@
 ---
 name: klassenarbeit
-description: Erstellt schriftliche Klassenarbeiten aus einem Moodle-Kurs – Aufgabenteil ohne Antwortfelder, Karo-Seiten als Antwortbogen, Lösung mit Punktverteilung (auch als Raster für eine KI-gestützte Korrektur). Verwenden, sobald eine Klassenarbeit, Prüfung oder Lernzielkontrolle als Word/PDF gebraucht wird oder eine bestehende überarbeitet werden soll.
+description: Erstellt schriftliche Klassenarbeiten aus einem Moodle-Kurs – Aufgabenteil ohne Antwortfelder, Karo-Seiten als eigene Datei „Antwortbogen“, Lösung mit Punktverteilung (auch als Raster für eine KI-gestützte Korrektur). Verwenden, sobald eine Klassenarbeit, Prüfung oder Lernzielkontrolle als Word/PDF gebraucht wird oder eine bestehende überarbeitet werden soll.
 ---
 
 # Klassenarbeit erstellen
@@ -13,11 +13,14 @@ und nicht die alte Arbeit. Eine alte Arbeit der Lehrkraft liefert nur **Stil, Um
    PDFs mit PyMuPDF als Bild rendern, wenn das Read-Tool keinen Text liefert.
 2. **Inhalt aus dem Kurs zusammenstellen:** je Aufgabe ein Thema aus einem Projekt; Werte, Geräte und Adressen aus den
    Projektunterlagen übernehmen, damit die Arbeit zum Kurs passt.
-3. **Inhaltsdatei schreiben:** `arbeitsblaetter/<KURS>/<KAx>/ka.js` (Muster: `arbeitsblaetter/BEISPIEL/KA1/ka.js`).
-4. **Bauen:** `node build_ka.js <KURS>/<KAx>` im Ordner `arbeitsblaetter/generator` (beim Installer „KI-Kursbauer Lokal“ das
+3. **Seiten des Antwortbogens abfragen** – vor dem Bauen die Lehrkraft fragen, wie viele Karo-Seiten es sein sollen, und
+   dabei den Vorschlag nach der Zeit nennen: **bis 45 min 4 · bis 60 min 5 · bis 90 min 6 · länger 7** (z. B. „Für 90 min schlage ich 6 Antwortseiten vor –
+   passt das?“). Den Wert als `karoseiten` in `ka.js` eintragen. Ohne Eintrag nimmt `build_ka.js` die Staffel selbst.
+4. **Inhaltsdatei schreiben:** `arbeitsblaetter/<KURS>/<KAx>/ka.js` (Muster: `arbeitsblaetter/BEISPIEL/KA1/ka.js`).
+5. **Bauen:** `node build_ka.js <KURS>/<KAx>` im Ordner `arbeitsblaetter/generator` (beim Installer „KI-Kursbauer Lokal“ das
    mitgelieferte Node, Pfad in CLAUDE.md), dann
    `powershell -File to_pdf.ps1 -Folder <voller Pfad>`.
-5. **Ansehen:** Seiten als Kontaktbogen prüfen (Umbrüche, Abstände, Tabellen) – erst dann der Lehrkraft schicken.
+6. **Ansehen:** Seiten als Kontaktbogen prüfen (Umbrüche, Abstände, Tabellen) – erst dann der Lehrkraft schicken.
 
 ## Aufbau
 - **Kopf:** `BFK` · Datum/Name/Klasse · Logo. Titelblock: „Klassenarbeit Nr. x“, Thema, Hinweise
@@ -27,8 +30,12 @@ und nicht die alte Arbeit. Eine alte Arbeit der Lehrkraft liefert nur **Stil, Um
 - **Punkte hinter jeder Teilfrage:** `a) … (3 P)`. Der Generator prüft, dass die Summe der Teilpunkte die
   Aufgabenpunktzahl ergibt, und bricht sonst ab.
 - **Keine Antwortfelder zwischen den Aufgaben** (erleichtert Scan/OCR für eine KI-gestützte Korrektur): Alle Aufgaben stehen
-  hintereinander, danach **Karo-Seiten** als Antwortbogen mit der Zeile „Antwortbogen Seite x von y – Aufgabennummer
-  immer davorschreiben“.
+  hintereinander.
+- **Antwortbogen als eigene Datei** „… - Antwortbogen“: die beschriebenen Bögen lassen sich so als **Stapel scannen**,
+  ohne das Aufgabenblatt. Karo-Seiten mit der Zeile „Antwortbogen – Klassenarbeit Nr. x · Aufgabennummer immer
+  davorschreiben“; Datum/Name/Klasse steht im Seitenkopf **jeder** Seite, damit jede gescannte Seite zuzuordnen ist.
+  Hinweis im Titelblock: „Schreiben Sie Ihre Antworten auf den Antwortbogen, tragen Sie auf jeder Seite Ihren Namen ein
+  und notieren Sie immer die Aufgabennummer.“ Pro Arbeit drei Dateien (je .docx + .pdf): Aufgaben, Antwortbogen, Lösung.
 - **Tabellen mit Lücken nie zum Ausfüllen abdrucken** (beim Scannen fehlen sonst die Antworten). Stattdessen **nummerierte Lücken**
   `(1) … (5)` in der Tabelle und die Anweisung „Schreiben Sie zu jeder Nummer den passenden Eintrag auf den Antwortbogen.
   **Nicht in die Tabelle schreiben.**“
@@ -74,7 +81,7 @@ aber nicht abgefragt werden. Keine Portnummern o. Ä. auswendig abfragen – in 
   `{ bild, bildbreite }` · `{ items: ['Text' | ['Text', Punkte]], loesung: ['a) …'] }`.
 - Bausteine in `generator/layout.js`: `pruefungskopf()`, `pruefungsaufgabe()`, `seitenumbruch()`, `grid()`,
   `dataTable()`, `solution()`.
-- **Karo-Seiten:** 45 Zeilen je Seite (`karozeilen` in `ka.js` ändert das); nach jeder Änderung die Seitenzahl des PDFs prüfen
-  (Aufgabenseiten + `karoseiten`).
+- **Karo-Seiten:** 45 Zeilen je Seite (`karozeilen` in `ka.js` ändert das); nach jeder Änderung prüfen, dass der
+  Antwortbogen genau `karoseiten` Seiten hat.
 - **Word-Falle:** Ist ein Ziel-PDF geöffnet, bricht `to_pdf.ps1` mit einer COMException ab.
 - Mehrzeiliger Code (`pre`) wird zeilenweise gesetzt; Teilaufgaben mit `keepLines`, damit keine Frage über den Seitenrand bricht.
