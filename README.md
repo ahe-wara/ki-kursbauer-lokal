@@ -52,6 +52,13 @@ flowchart LR
 - **Die Setup-Datei** baut GitHub automatisch aus diesem Repo: Bestandteile von den offiziellen Quellen mit Prüfsumme,
   Moodle vorinstalliert, beim ersten Start eigene Passwörter und ein eigener Token je Rechner.
 
+## Klassenarbeiten mit KI korrigieren
+
+Klassenarbeiten entstehen als Aufgaben, Antwortbogen und Lösung – gescannt werden nur die Antwortbögen.
+Zum Korrigieren passt [Koreki](https://koreki.org) (vom selben Entwickler): liest Handschrift, vergleicht mit Ihrer Lösung
+und schlägt Punkte vor, die Note vergeben Sie. Die Desktop-Version ist für den nicht-kommerziellen Einsatz kostenlos und
+läuft auf Wunsch rein lokal. Der mitgelieferte **Koreki-Check** prüft vorher, ob sich Ihre Arbeit gut korrigieren lässt.
+
 ## Linux und Mac
 
 Einen Installer gibt es nur für Windows. Mit etwas Technikerfahrung geht der Kursbauer aber auch unter Linux und macOS –

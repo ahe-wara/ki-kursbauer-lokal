@@ -396,6 +396,8 @@ def schritt_installer():
         raise SystemExit('Inno Setup 7 (ISCC.exe) nicht gefunden.')
     neu = laden.plugin_neuigkeiten()          # vor jeder neuen Setup-Datei: gibt es beim Kollegen ein neueres Plugin?
     print(chr(10).join(['=' * 70, *neu, '=' * 70]) if neu else f"Kursbauer-Plugin {laden.KURSBAUER['tag']}: aktuell.")
+    veraltet, meldung = laden.koreki_check()  # Koreki-Check im Paket aktuell? (wird bei Koreki gepflegt)
+    print(chr(10).join(['=' * 70, meldung, '=' * 70]) if veraltet else meldung)
     version = os.environ.get('KB_VERSION', '').lstrip('v')   # auf GitHub aus dem Tag (v0.2.0 → 0.2.0)
     subprocess.run([iscc[0], *([f'/DAppVersion={version}'] if version else []), HIER + '/KI-Kursbauer.iss'], check=True)
 

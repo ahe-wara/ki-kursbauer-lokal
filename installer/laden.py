@@ -3,6 +3,7 @@
     python installer/laden.py
 
     python installer/laden.py --plugin       # nur prüfen, ob es beim Kollegen ein neueres Kursbauer-Plugin gibt
+    python installer/laden.py --koreki       # Koreki-Check (Skill) von hilfe.koreki.org nach paket/ holen
     python installer/laden.py --quellen      # Quelltext der GPL-/AGPL-Binärteile → _bau/ausgabe/quellen (für das Release)
 
 Versionen hier pflegen. Schon vorhandene Dateien mit passender Prüfsumme werden nicht erneut geladen.
@@ -10,6 +11,9 @@ Versionen hier pflegen. Schon vorhandene Dateien mit passender Prüfsumme werden
 Kursbauer-Plugin: Quelle ist der eigene Fork (KURSBAUER), festgelegt auf einen Tag mit Prüfsumme. Das Original liegt beim
 Kollegen (KURSBAUER_QUELLE). Vor jedem neuen Installer prüft `plugin_neuigkeiten()`, ob es dort Neues gibt – dann den Fork
 abgleichen („Sync fork“), neuen Tag setzen und KURSBAUER hier nachziehen. Eigene Zwischenstände: siehe LIESMICH.md.
+
+Koreki-Check: Der Skill wird bei Koreki gepflegt (einzige Quelle) und hier nie von Hand bearbeitet. Vor jedem Release
+`--koreki` laufen lassen und eine Änderung ganz normal committen; bauen.py meldet, wenn die Kopie im Paket veraltet ist.
 """
 import hashlib, json, os, sys, urllib.request
 
@@ -52,6 +56,9 @@ DATEIEN = {
     f'node-{NODE_VERSION}-LICENSE.txt': (f'https://raw.githubusercontent.com/nodejs/node/v{NODE_VERSION}/LICENSE', None, None),
     'innosetup-7.1.1-x64.exe': ('https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe', None, None),
 }
+# Koreki-Check: Skill zur Korrigierbarkeit von Klassenarbeiten, gepflegt bei Koreki
+KOREKI_CHECK_URL = 'https://hilfe.koreki.org/downloads/koreki-klassenarbeit-check/SKILL.md'
+KOREKI_CHECK_DATEI = os.path.join(os.path.dirname(HIER), 'paket', '.claude', 'skills', 'koreki-klassenarbeit-check', 'SKILL.md')
 UA = {'User-Agent': 'KI-Kursbauer-Installer-Bau/1.0'}
 
 
@@ -100,12 +107,35 @@ def plugin_neuigkeiten():
     return meldungen
 
 
+def koreki_check(schreiben=False):
+    """Vergleicht die Kopie im Paket mit der aktuellen Fassung bei Koreki; mit schreiben=True wird sie ersetzt.
+    Gibt (veraltet, Meldung) zurück; ohne Netz gilt die Kopie als nicht veraltet."""
+    try:
+        neu = hole(KOREKI_CHECK_URL).read().decode('utf-8').replace('\r\n', '\n')
+    except Exception as e:                       # kein Netz …
+        return False, f'Koreki-Check: konnte nicht bei Koreki nachsehen ({e}).'
+    if not neu.startswith('---\nname: koreki-klassenarbeit-check'):
+        raise SystemExit(f'Koreki-Check: unerwarteter Inhalt unter {KOREKI_CHECK_URL} – nichts übernommen.')
+    alt = open(KOREKI_CHECK_DATEI, encoding='utf-8').read() if os.path.exists(KOREKI_CHECK_DATEI) else None
+    if alt == neu:
+        return False, 'Koreki-Check: Kopie im Paket ist aktuell.'
+    if not schreiben:
+        return True, 'Koreki-Check: bei Koreki gibt es eine neuere Fassung → python installer/laden.py --koreki, dann committen.'
+    os.makedirs(os.path.dirname(KOREKI_CHECK_DATEI), exist_ok=True)
+    with open(KOREKI_CHECK_DATEI, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(neu)
+    return True, f"Koreki-Check: {'neu angelegt' if alt is None else 'aktualisiert'} – Änderung prüfen (git diff) und committen."
+
+
 def pypi_sha256(paket, version):
     d = json.load(hole(f'https://pypi.org/pypi/{paket}/{version}/json'))
     return next(u['digests']['sha256'] for u in d['urls'] if u['packagetype'] == 'sdist')
 
 
 def main():
+    if '--koreki' in sys.argv:
+        print(koreki_check(schreiben=True)[1])
+        return
     if '--plugin' in sys.argv:
         print(chr(10).join(plugin_neuigkeiten()) or f"Kursbauer-Plugin: {KURSBAUER['tag']} ist aktuell (nichts Neues beim Kollegen).")
         return

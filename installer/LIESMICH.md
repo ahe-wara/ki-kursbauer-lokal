@@ -42,7 +42,8 @@ Der Workflow `.github/workflows/installer.yml` baut auf einem Windows-Rechner vo
   Quelltext-Archiven von MariaDB und PyMuPDF (GPL-/AGPL-Pflicht). Der Link
   `https://github.com/ahe-wara/ki-kursbauer-lokal/releases/latest/download/KI-Kursbauer-Lokal-Setup.exe` zeigt immer auf die neueste.
 - Die Versionsnummer im Setup kommt aus dem Tag (`KB_VERSION`), lokal bleibt sie 0.1.0.
-- Vor einem neuen Tag: `python installer/laden.py --plugin` (Plugin-Stand beim Original) und lokal einmal bauen.
+- Vor einem neuen Tag: `python installer/laden.py --plugin` (Plugin-Stand beim Original), `python installer/laden.py --koreki`
+  (Koreki-Check von hilfe.koreki.org nach `paket/`, Änderung committen) und lokal einmal bauen.
 
 ## Kursbauer-Plugin: Quelle und Versionen
 - Quelle ist [ahe-wara/moodle-local_kikursbauer](https://github.com/ahe-wara/moodle-local_kikursbauer), festgelegt auf einen
