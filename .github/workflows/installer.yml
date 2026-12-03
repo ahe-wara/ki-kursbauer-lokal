@@ -21,15 +21,16 @@ jobs:
       PYTHONIOENCODING: utf-8
       KB_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.14'          # muss zum eingebetteten Python in laden.py passen (3.14.x)
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '24.16.0'         # = NODE_VERSION in installer/laden.py
+          package-manager-cache: false    # kein Cache in einem Lauf mit Schreibrechten
 
       - name: Python-Pakete (Versionen wie in laden.py)
         shell: pwsh
@@ -69,7 +70,7 @@ jobs:
 
       - name: Herkunftsnachweis
         if: github.ref_type == 'tag'
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest@v4
         with:
           subject-path: |
             installer/_bau/ausgabe/KI-Kursbauer-Lokal-Setup.exe
@@ -94,7 +95,7 @@ jobs:
 
       - name: Testbau aufheben
         if: github.ref_type != 'tag'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: KI-Kursbauer-Lokal-Testbau
           path: |
