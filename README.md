@@ -26,27 +26,26 @@ Sie brauchen dazu:
 ## So ist es aufgebaut
 
 ```mermaid
-flowchart LR
+flowchart TB
+  ANT["Anthropic – Claude in der Cloud"]
   subgraph PC["Ihr Windows-Rechner"]
-    APP["Claude-App<br/>oder Claude Code"]
-    BR["Brücke kikursbauer<br/>(Python, startet mit Claude)"]
-    AO["Arbeitsordner<br/>Dokumente\KI-Kursbauer"]
-    BROWSER["Ihr Browser"]
-    ST["Fenster „KI-Kursbauer Lokal“"]
+    APP["Claude-App oder Claude Code"]
+    AO["Arbeitsordner Dokumente\KI-Kursbauer<br/>Bau-Skripte, Arbeitsblätter"]
+    BR["Brücke kikursbauer<br/>Python, startet mit Claude"]
     subgraph KB["Lokales Moodle – nur von diesem Rechner erreichbar"]
-      WEB["Apache + PHP<br/>Moodle 5.1 mit Plugin local_kikursbauer<br/>127.0.0.1:8642"]
+      WEB["Apache + PHP + Moodle 5.1<br/>mit Plugin local_kikursbauer<br/>127.0.0.1:8642"]
       DB[("MariaDB<br/>127.0.0.1:3342")]
     end
+    BROWSER["Ihr Browser"]
+    ST["Fenster „KI-Kursbauer Lokal“<br/>startet und beendet Moodle"]
   end
-  ANT["Anthropic<br/>(Claude in der Cloud)"]
-  APP <-->|"Ihre Nachrichten, Kursinhalte"| ANT
+  ANT <-->|"Ihre Nachrichten, Kursinhalte"| APP
+  APP --> AO
   APP -->|"MCP"| BR
-  BR -->|"Moodle-Webservice mit Token"| WEB
+  BR -->|"Webservice mit Token"| WEB
   WEB --> DB
-  APP -->|"Bau-Skripte, Arbeitsblätter"| AO
   BROWSER -->|"Kurs ansehen"| WEB
-  ST -.->|"startet und beendet"| WEB
-  ST -.-> DB
+  ST -.-> WEB
 ```
 
 - **Sie schreiben Claude**, was Sie brauchen. Claude baut den Kurs über die Brücke und das Kursbauer-Plugin direkt in Ihr
