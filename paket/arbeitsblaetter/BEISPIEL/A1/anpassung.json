@@ -2,7 +2,7 @@
   "_hinweis": "Beispiel: Papier-Anpassungen einer Einheit. Alles andere kommt aus Moodle (quelle.json). Pfade relativ zu diesem Ordner; die Bilddateien gehören nicht zum Paket.",
   "einleitung": {
     "text": [
-      "Die **CoolVac Medical GmbH** stellt Transportboxen für Impfstoffe her. Das neueste Modell soll mit Elektronik und Software ausgestattet werden: präzise Temperaturregelung, Anzeige von Betrieb und Störung, ein Datenlogger und die Übertragung der Daten „over the air“. Gesteuert wird die Box vom Microcontroller RP2040 – zum Testen auf dem Entwicklerboard **Raspberry Pi Pico**.",
+      "Die **Nordwind Medizintechnik GmbH** stellt Transportboxen für Impfstoffe her. Das neueste Modell soll mit Elektronik und Software ausgestattet werden: präzise Temperaturregelung, Anzeige von Betrieb und Störung, ein Datenlogger und die Übertragung der Daten „over the air“. Gesteuert wird die Box vom Microcontroller RP2040 – zum Testen auf dem Entwicklerboard **Raspberry Pi Pico**.",
       "**Ihr Auftrag:** Klären Sie, was elektrische Ladung und Spannung sind, und prüfen Sie, ob ein Batteriepack den Microcontroller versorgen kann."
     ],
     "bild": "../../../konzept/BEISPIEL/bilder/04_projektC_impfstoffbox.jpg"

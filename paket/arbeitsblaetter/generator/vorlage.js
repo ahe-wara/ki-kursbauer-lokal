@@ -15,7 +15,7 @@ fs.mkdirSync(OUT, { recursive: true });
     L.title('{{Titel der Lerneinheit}}', 90, [1]),
     L.h2('Einleitung'),
     L.sideBySide(
-      [L.text('{{Situation aus dem Kundenauftrag, 2–4 Sätze. Beispiel: Die CoolVac Medical GmbH entwickelt eine Transportbox für Impfstoffe, die von einem Microcontroller gesteuert wird …}}'),
+      [L.text('{{Situation aus dem Kundenauftrag, 2–4 Sätze. Beispiel: Die Nordwind Medizintechnik GmbH entwickelt eine Transportbox für Impfstoffe, die von einem Microcontroller gesteuert wird …}}'),
         L.text([L.run('Ihr Auftrag: ', { bold: true }), L.run('{{Was die Schülerinnen und Schüler in dieser Einheit klären sollen.}}')])],
       L.image(null, 150, '{{Bild zur Situation}}')),
     L.h2('Erarbeitung'),
