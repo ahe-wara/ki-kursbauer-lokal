@@ -23,6 +23,42 @@ Sie brauchen dazu:
 - die **Claude-App** mit eigenem Konto (Abo bei Anthropic)
 - **Microsoft Word** für die PDF-Arbeitsblätter (der Kurs selbst geht auch ohne)
 
+## So ist es aufgebaut
+
+```mermaid
+flowchart LR
+  subgraph PC["Ihr Windows-Rechner"]
+    APP["Claude-App<br/>oder Claude Code"]
+    BR["Brücke kikursbauer<br/>(Python, startet mit Claude)"]
+    AO["Arbeitsordner<br/>Dokumente\KI-Kursbauer"]
+    BROWSER["Ihr Browser"]
+    ST["Fenster „KI-Kursbauer Lokal“"]
+    subgraph KB["Lokales Moodle – nur von diesem Rechner erreichbar"]
+      WEB["Apache + PHP<br/>Moodle 5.1 mit Plugin local_kikursbauer<br/>127.0.0.1:8642"]
+      DB[("MariaDB<br/>127.0.0.1:3342")]
+    end
+  end
+  ANT["Anthropic<br/>(Claude in der Cloud)"]
+  APP <-->|"Ihre Nachrichten, Kursinhalte"| ANT
+  APP -->|"MCP"| BR
+  BR -->|"Moodle-Webservice mit Token"| WEB
+  WEB --> DB
+  APP -->|"Bau-Skripte, Arbeitsblätter"| AO
+  BROWSER -->|"Kurs ansehen"| WEB
+  ST -.->|"startet und beendet"| WEB
+  ST -.-> DB
+```
+
+- **Sie schreiben Claude**, was Sie brauchen. Claude baut den Kurs über die Brücke und das Kursbauer-Plugin direkt in Ihr
+  lokales Moodle und legt Bau-Skripte und Papier-Arbeitsblätter im Arbeitsordner ab.
+- **Das Moodle** besteht aus Webserver, PHP und Datenbank im Programmordner. Es läuft, solange das Fenster
+  „KI-Kursbauer Lokal“ offen ist, und braucht keinen Server, keine Administratorrechte und kein Schulnetz. Braucht Claude
+  Moodle und es läuft nicht, startet die Brücke es selbst.
+- **Den Rechner verlässt** nur die Verbindung von Claude zu Anthropic (Ihre Nachrichten und das, was Claude dafür liest
+  und schreibt). Das Moodle selbst ist von außen nicht erreichbar. Einzelheiten: [SICHERHEIT.md](SICHERHEIT.md).
+- **Die Setup-Datei** baut GitHub automatisch aus diesem Repo: Bestandteile von den offiziellen Quellen mit Prüfsumme,
+  Moodle vorinstalliert, beim ersten Start eigene Passwörter und ein eigener Token je Rechner.
+
 ## Linux und Mac
 
 Einen Installer gibt es nur für Windows. Mit etwas Technikerfahrung geht der Kursbauer aber auch unter Linux und macOS –
