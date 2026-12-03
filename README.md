@@ -23,6 +23,32 @@ Sie brauchen dazu:
 - die **Claude-App** mit eigenem Konto (Abo bei Anthropic)
 - **Microsoft Word** für die PDF-Arbeitsblätter (der Kurs selbst geht auch ohne)
 
+## Linux und Mac
+
+Einen Installer gibt es nur für Windows. Mit etwas Technikerfahrung geht der Kursbauer aber auch unter Linux und macOS –
+mit einem Moodle, das Sie schon haben (Schul-Moodle, eigener Server, Docker):
+
+1. **Plugin ins Moodle:** `local_kikursbauer.zip` aus den [Releases](https://github.com/ahe-wara/ki-kursbauer-lokal/releases/latest)
+   unter *Website-Administration › Plugins › Plugin installieren* hochladen (Moodle 4.5–5.1, beim Schul-Moodle macht das die
+   Administration). Freischalten und Token holen: [paket/LIESMICH.md](paket/LIESMICH.md), Abschnitte 1 und 2.
+2. **Arbeitsordner:** den Ordner `paket/` aus diesem Repo kopieren (*Code › Download ZIP*), z. B. nach `~/KI-Kursbauer`,
+   und Claude Code darin starten.
+3. **Claude anbinden** (Claude Code und Python 3 vorausgesetzt):
+   ```bash
+   claude mcp add kikursbauer --scope user -e MOODLE_URL=https://moodle.schule.de -e MOODLE_TOKEN=<token> -- python3 ~/KI-Kursbauer/tools/kikursbauer_mcp.py
+   ```
+   Claude Code neu starten und testen: „Liste meine Kursbereiche in Moodle auf.“
+
+Was anders ist als unter Windows:
+- Kurse bauen klappt vollständig. Gearbeitet wird mit **Claude Code** (Terminal oder VS Code).
+- **Papier-Arbeitsblätter:** Die Word-Dateien entstehen mit `node build_unit.js <Kurs>/<Kürzel>` im Generator-Ordner.
+  `build_all.py` (PDF und Seitenprüfung) braucht Microsoft Word und läuft deshalb nur unter Windows; PDFs lassen sich mit
+  LibreOffice erzeugen (`soffice --headless --convert-to pdf *.docx`), das Layout kann leicht abweichen.
+- Folien- und Kachelbilder brauchen Chrome oder Chromium; wird er nicht gefunden, den Pfad in `KB_BROWSER` bzw.
+  `KACHEL_BROWSER` angeben.
+
+Diese Wege werden nicht eigens getestet – Rückmeldungen gern als [Issue](https://github.com/ahe-wara/ki-kursbauer-lokal/issues).
+
 ## Was in diesem Repo liegt
 
 | Ordner | Inhalt |
