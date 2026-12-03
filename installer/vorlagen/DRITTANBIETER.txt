@@ -1,0 +1,30 @@
+KI-Kursbauer Lokal – mitgelieferte fremde Software
+===================================================
+
+Die folgenden Programme sind unverändert (bzw. nur konfiguriert) enthalten. Sie stehen unter ihren
+eigenen Lizenzen; die Lizenztexte liegen im Ordner „lizenzen“ neben dieser Datei. Der Quelltext ist
+unter den genannten Adressen erhältlich. Die Nutzungsbedingungen in LIZENZ.txt gelten für diese
+Programme nicht.
+
+Programm                     Version        Lizenz                     Quelle
+---------------------------  -------------  -------------------------  ----------------------------------------------------
+Moodle                       @MOODLE@  GNU GPL 3 oder später      https://github.com/moodle/moodle
+Kursbauer-Plugin             @KB@          GNU GPL 3 oder später      https://github.com/ahe-wara/moodle-local_kikursbauer
+(local_kikursbauer)                                                    Original: https://github.com/AndreasFranzSchweizer/moodle-local_kikursbauer
+Kursformat Tiles             @TILES@        GNU GPL 3 oder später      https://moodle.org/plugins/format_tiles
+Apache HTTP Server           2.4.71         Apache License 2.0         https://httpd.apache.org (Windows-Build: Apache Lounge)
+PHP                          8.4.28         PHP License 3.01           https://www.php.net
+MariaDB Server               11.4.9         GNU GPL 2                  https://mariadb.org/download (Quelltext-Archiv)
+Python (embeddable)          3.14.10        PSF License                https://www.python.org
+PyMuPDF                      @PYMUPDF@         GNU AGPL 3                 https://github.com/pymupdf/PyMuPDF
+NumPy                        @NUMPY@          BSD 3-Clause               https://github.com/numpy/numpy
+Node.js                      @NODE@       MIT                        https://github.com/nodejs/node
+docx (npm)                   siehe Ordner   MIT                        https://github.com/dolanmiu/docx
+qrcode (npm)                 siehe Ordner   MIT                        https://github.com/soldair/node-qrcode
+Visual C++ Laufzeit          –              Microsoft (weitergebbar)   https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files
+H5P-Inhaltstypen             siehe Moodle   je Inhaltstyp, meist MIT   https://h5p.org (in Moodle unter H5P › Inhaltstypen)
+
+Quelltext in genau der mitgelieferten Fassung: Moodle, Tiles und das Kursbauer-Plugin sind PHP und liegen als
+Quelltext im Programmordner. Für MariaDB und PyMuPDF liegen die Quelltext-Archive bei jeder Version von
+KI-Kursbauer Lokal unter https://github.com/ahe-wara/ki-kursbauer-lokal/releases. Die Bauanleitung des Installers steht im
+selben Repo.

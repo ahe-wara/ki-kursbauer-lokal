@@ -1,0 +1,103 @@
+# Baut die Setup-Datei auf einem Windows-Rechner von GitHub.
+# - Tag „v…“ pushen (z. B. v0.2.0): Bau, Herkunftsnachweis und Release mit Download
+# - „Run workflow“ von Hand: nur Testbau, die Setup-Datei liegt dann 7 Tage unter „Artifacts“
+name: Installer bauen
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write        # Release anlegen
+  id-token: write        # Herkunftsnachweis (Build Provenance)
+  attestations: write
+
+jobs:
+  bauen:
+    runs-on: windows-2025
+    timeout-minutes: 90
+    env:
+      PYTHONIOENCODING: utf-8
+      KB_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'          # muss zum eingebetteten Python in laden.py passen (3.14.x)
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.16.0'         # = NODE_VERSION in installer/laden.py
+
+      - name: Python-Pakete (Versionen wie in laden.py)
+        shell: pwsh
+        run: |
+          $v = python -c "import sys; sys.path.insert(0,'installer'); import laden; print(' '.join(f'{k}=={w}' for k,w in laden.PYTHON_PAKETE.items()))"
+          python -m pip install --disable-pip-version-check $v.Split(' ')
+
+      - name: Bausteine laden (mit Prüfsummen)
+        run: python installer/laden.py
+
+      - name: Inno Setup 7 installieren
+        shell: pwsh
+        run: |
+          Start-Process -Wait -FilePath installer/_bau/downloads/innosetup-7.1.1-x64.exe `
+            -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CURRENTUSER','/SP-'
+
+      - name: Plugin-Stand beim Original prüfen (nur Hinweis)
+        run: python installer/laden.py --plugin
+
+      - name: Installer bauen
+        run: python installer/bauen.py entpacken vorinstallieren starter installer plugin-zip
+
+      - name: Quelltext-Archive (MariaDB, PyMuPDF)
+        if: github.ref_type == 'tag'
+        run: python installer/laden.py --quellen
+
+      - name: Dateien für den Download vorbereiten
+        shell: pwsh
+        run: |
+          $aus = 'installer/_bau/ausgabe'
+          $setup = Get-ChildItem "$aus/KI-Kursbauer-Lokal-Setup-*.exe" | Select-Object -First 1
+          Copy-Item $setup.FullName "$aus/KI-Kursbauer-Lokal-Setup.exe"
+          $dateien = @("$aus/KI-Kursbauer-Lokal-Setup.exe", "$aus/local_kikursbauer.zip") + @(Get-ChildItem "$aus/quellen/*" -ErrorAction SilentlyContinue | ForEach-Object FullName)
+          Get-FileHash -Path $dateien -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } |
+            Set-Content -Encoding utf8 "$aus/SHA256SUMS.txt"
+          Get-Content "$aus/SHA256SUMS.txt"
+
+      - name: Herkunftsnachweis
+        if: github.ref_type == 'tag'
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            installer/_bau/ausgabe/KI-Kursbauer-Lokal-Setup.exe
+            installer/_bau/ausgabe/local_kikursbauer.zip
+
+      - name: Release anlegen
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $aus = 'installer/_bau/ausgabe'
+          $notiz = @"
+          **Download für Lehrkräfte: KI-Kursbauer-Lokal-Setup.exe** (unten unter „Assets“), Doppelklick, Weiter, Fertig.
+          Vorher lesen: [SICHERHEIT.md](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/SICHERHEIT.md) · Nutzungsbedingungen: [LIZENZ.txt](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/LIZENZ.txt)
+
+          Prüfen, ob die Datei wirklich hier gebaut wurde: ``gh attestation verify KI-Kursbauer-Lokal-Setup.exe --repo ${{ github.repository }}``
+          Prüfsummen: SHA256SUMS.txt. Quelltext zu MariaDB und PyMuPDF: die beiden .tar.gz-Dateien.
+          "@
+          $dateien = @("$aus/KI-Kursbauer-Lokal-Setup.exe", "$aus/local_kikursbauer.zip", "$aus/SHA256SUMS.txt") + (Get-ChildItem "$aus/quellen/*").FullName
+          gh release create "${{ github.ref_name }}" $dateien --title "KI-Kursbauer Lokal ${{ github.ref_name }}" --notes $notiz
+
+      - name: Testbau aufheben
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: KI-Kursbauer-Lokal-Testbau
+          path: |
+            installer/_bau/ausgabe/KI-Kursbauer-Lokal-Setup.exe
+            installer/_bau/ausgabe/SHA256SUMS.txt
+          retention-days: 7

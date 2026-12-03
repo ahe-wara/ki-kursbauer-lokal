@@ -1,0 +1,79 @@
+{
+  "_hinweis": "Beispiel: Papier-Anpassungen einer Einheit. Alles andere kommt aus Moodle (quelle.json). Pfade relativ zu diesem Ordner; die Bilddateien gehören nicht zum Paket.",
+  "einleitung": {
+    "text": [
+      "Die **CoolVac Medical GmbH** stellt Transportboxen für Impfstoffe her. Das neueste Modell soll mit Elektronik und Software ausgestattet werden: präzise Temperaturregelung, Anzeige von Betrieb und Störung, ein Datenlogger und die Übertragung der Daten „over the air“. Gesteuert wird die Box vom Microcontroller RP2040 – zum Testen auf dem Entwicklerboard **Raspberry Pi Pico**.",
+      "**Ihr Auftrag:** Klären Sie, was elektrische Ladung und Spannung sind, und prüfen Sie, ob ein Batteriepack den Microcontroller versorgen kann."
+    ],
+    "bild": "../../../konzept/BEISPIEL/bilder/04_projektC_impfstoffbox.jpg"
+  },
+  "info": {
+    "bilder": [
+      {
+        "platzhalter": "Pinbelegung",
+        "datei": "../../../konzept/BEISPIEL/bilder/10_C1_pico_pinbelegung.jpg",
+        "breite": 330,
+        "unterschrift": "Abb. 1: Pinbelegung des Raspberry Pi Pico (Ausschnitt) mit VSYS (Pin 39) und GND (Pin 28)",
+        "quelle": "Abb. 1: Raspberry Pi Ltd., Pinout Raspberry Pi Pico, CC BY-SA 4.0, bearbeitet"
+      }
+    ],
+    "links": [
+      {
+        "text": "PhET-Simulation „Ballons und statische Elektrizität“ (für Aufgabe A2)",
+        "url": "https://phet.colorado.edu/sims/html/balloons-and-static-electricity/latest/balloons-and-static-electricity_de.html"
+      },
+      {
+        "text": "Elektronik-Kompendium: Spannungsversorgung des Raspberry Pi Pico",
+        "url": "https://www.elektronik-kompendium.de/sites/raspberry-pi/2611061.htm"
+      },
+      {
+        "text": "Vollständige Pinbelegung des Raspberry Pi Pico (PDF)",
+        "url": "https://datasheets.raspberrypi.com/pico/Pico-R3-A4-Pinout.pdf"
+      },
+      {
+        "text": "Erklärvideo Ladung und Spannung",
+        "url": "https://www.youtube.com/watch?v=2x-NTqIuG_4"
+      },
+      {
+        "text": "Elektrische Ladung",
+        "url": "https://www.elektronik-kompendium.de/sites/grd/0110081.htm"
+      },
+      {
+        "text": "Elektrische Spannung",
+        "url": "https://www.elektronik-kompendium.de/sites/grd/0201101.htm"
+      },
+      {
+        "text": "🎮 LearningApp zum Üben",
+        "url": "https://learningapps.org/watch?app=4497967"
+      }
+    ]
+  },
+  "aufgaben": {
+    "A2": {
+      "text": [
+        "Öffnen Sie über den QR-Code auf dem Infoblatt die Simulation „Ballons und statische Elektrizität“ und wählen Sie „Zeige alle Ladungen“. Beschreiben Sie Ihre Beobachtungen:",
+        "a) Was passiert, wenn der Ballon am Pullover gerieben wird?",
+        "b) Was passiert, nachdem der Ballon am Pullover gerieben wurde und Sie ihn loslassen?",
+        "c) Was passiert, wenn Sie einen zweiten Ballon hinzufügen und beide reiben?"
+      ]
+    },
+    "A4": {
+      "text": [
+        "a) Die drei Abbildungen zeigen positive und negative Ladungen, die unterschiedlich weit getrennt sind. Bei welcher Abbildung ist die Spannung am höchsten? Begründen Sie.",
+        "b) Schreiben Sie die Formel auf, die zu dieser Aussage passt: „Spannung ist die zur Trennung aufgewandte Arbeit pro Ladung.“ Erklären Sie die Formelzeichen und nennen Sie die Einheiten."
+      ],
+      "bild": "bilder/ladungstrennung.png",
+      "bildbreite": 420
+    },
+    "A6": {
+      "text": [
+        "Der Microcontroller wird zu Testzwecken über das Entwicklerboard Raspberry Pi Pico betrieben. Er soll über **Pin 39 (VSYS)** und **Pin 28 (GND)** mit Spannung versorgt werden.",
+        "Prüfen Sie mit Hilfe des Infoblatts, ob der Pico mit einem **Batteriehalter für 3 × Mignon-Batterien (AA)** ausreichend versorgt werden kann. Begründen Sie Ihre Antwort mit einer Rechnung."
+      ]
+    }
+  },
+  "nur": [
+    "Infoblatt"
+  ],
+  "_hinweis_nur": "01.10.2026: vorerst nur das Folien-Infoblatt bauen (Info ist jetzt ein Folienbuch). Für einen kompletten Papiersatz \"nur\" entfernen. Alte Infoblätter in _alt_infoblatt_vor_folien/."
+}

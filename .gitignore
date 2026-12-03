@@ -1,0 +1,7 @@
+# Bauergebnis und Downloads (über 1 GB)
+installer/_bau/
+# Eigenes Schullogo und schule.json für den eigenen Bau
+installer/lokal/
+node_modules/
+__pycache__/
+*.pyc

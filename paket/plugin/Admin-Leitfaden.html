@@ -1,0 +1,242 @@
+<title>KI-Kursbauer an der Schulinstanz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+  :root {
+    --ground: #f5f7f6;
+    --paper: #ffffff;
+    --ink: #1b2a2e;
+    --ink-soft: #4a5b60;
+    --rule: #d6dedc;
+    --rule-strong: #b7c4c1;
+    --accent: #0e6770;
+    --accent-soft: #e2f0ef;
+    --code-bg: #eaf0ee;
+    --ok: #2c7a47;
+    --ok-bg: #e3f2e8;
+    --no: #b0302a;
+    --no-bg: #f9e4e2;
+    --warn: #8a5a0b;
+    --warn-bg: #fbf0d9;
+    --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    --cond: "IBM Plex Sans Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #111a1c; --paper: #172326; --ink: #e3ecea; --ink-soft: #a3b3b1;
+      --rule: #2a393c; --rule-strong: #3d5053; --accent: #5cc4cb; --accent-soft: #173b3e; --code-bg: #1f2e31;
+      --ok: #7ccf97; --ok-bg: #173424; --no: #f0908a; --no-bg: #3d1f1d; --warn: #e8b660; --warn-bg: #3a2e16;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #111a1c; --paper: #172326; --ink: #e3ecea; --ink-soft: #a3b3b1;
+    --rule: #2a393c; --rule-strong: #3d5053; --accent: #5cc4cb; --accent-soft: #173b3e; --code-bg: #1f2e31;
+    --ok: #7ccf97; --ok-bg: #173424; --no: #f0908a; --no-bg: #3d1f1d; --warn: #e8b660; --warn-bg: #3a2e16;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--ground); color: var(--ink);
+    font-family: var(--sans); font-size: 16px; line-height: 1.6;
+    padding-inline: 20px; padding-block: 0 64px;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; }
+
+  header.doc { padding-block: 44px 26px; border-bottom: 1px solid var(--rule-strong); display: grid; gap: 12px; }
+  .eyebrow {
+    font-family: var(--cond); font-weight: 600; font-size: 13px; letter-spacing: 0.09em;
+    text-transform: uppercase; color: var(--accent);
+  }
+  h1 {
+    font-family: var(--cond); font-weight: 700; font-size: clamp(2rem, 4.5vw, 2.7rem);
+    line-height: 1.08; margin: 0; text-wrap: balance; letter-spacing: -0.01em;
+  }
+  .lede { max-width: 66ch; margin: 0; font-size: 1.05rem; color: var(--ink-soft); }
+  dl.meta { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 4px 0 0; font-size: 14px; }
+  dl.meta div { display: flex; gap: 8px; }
+  dl.meta dt { color: var(--ink-soft); }
+  dl.meta dd { margin: 0; font-weight: 500; }
+
+  section { padding-top: 36px; }
+  h2 { font-family: var(--cond); font-weight: 600; font-size: 1.55rem; line-height: 1.2; margin: 0 0 12px; text-wrap: balance; }
+  h3 { font-family: var(--cond); font-weight: 600; font-size: 1.12rem; margin: 0 0 4px; text-wrap: balance; }
+  p, ul { max-width: 68ch; }
+  p { margin: 0 0 10px; }
+  ul { padding-left: 1.2em; margin: 0 0 10px; }
+  li + li { margin-top: 3px; }
+  a { color: var(--accent); }
+  a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  code {
+    font-family: var(--mono); font-size: 0.86em; background: var(--code-bg);
+    padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere;
+  }
+  strong { font-weight: 600; }
+
+  .auto {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0 0;
+  }
+  @media (max-width: 640px) { .auto { grid-template-columns: minmax(0, 1fr); } }
+  .auto div { background: var(--accent-soft); border-radius: 6px; padding: 12px 14px; font-size: 14.5px; }
+  .auto b { display: block; font-family: var(--cond); font-weight: 600; font-size: 1rem; margin-bottom: 2px; }
+
+  ol.steps { list-style: none; padding: 0; margin: 14px 0 0; counter-reset: step; }
+  ol.steps > li {
+    counter-increment: step; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 14px;
+    padding: 16px 0; border-top: 1px solid var(--rule); margin: 0;
+  }
+  ol.steps > li::before {
+    content: counter(step); font-family: var(--cond); font-weight: 700; font-size: 1.4rem; line-height: 1;
+    color: var(--accent); width: 34px; height: 34px; border: 2px solid var(--accent); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  ol.steps > li > div { min-width: 0; }
+  .once { font-family: var(--cond); font-weight: 600; font-size: 12px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-soft); margin-left: 6px; }
+  .path { font-family: var(--mono); font-size: 13px; color: var(--ink-soft); margin: 2px 0 8px; overflow-wrap: anywhere; }
+  .path b { font-weight: 500; color: var(--ink); }
+  .note { font-size: 14px; color: var(--ink-soft); }
+
+  .rights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+  @media (max-width: 640px) { .rights { grid-template-columns: minmax(0, 1fr); } }
+  .rights > div { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 16px; }
+  .rights ul { margin: 6px 0 0; font-size: 15px; }
+  .chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 9px; border-radius: 999px; }
+  .chip.ok { color: var(--ok); background: var(--ok-bg); }
+  .chip.no { color: var(--no); background: var(--no-bg); }
+
+  .rows { display: grid; margin-top: 10px; }
+  .row { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 4px 20px; padding: 11px 0; border-top: 1px solid var(--rule); }
+  .row h3 { font-size: 1rem; margin: 0; }
+  .row p { margin: 0; font-size: 15px; }
+  @media (max-width: 600px) { .row { grid-template-columns: minmax(0, 1fr); } }
+
+  .callout { border-left: 3px solid var(--warn); background: var(--warn-bg); padding: 11px 16px; border-radius: 0 6px 6px 0; max-width: 72ch; margin: 12px 0; font-size: 15px; }
+  .callout p:last-child { margin-bottom: 0; }
+
+  details { margin-top: 12px; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; }
+  summary { cursor: pointer; padding: 10px 16px; font-weight: 500; }
+  details .table-scroll { overflow-x: auto; border-top: 1px solid var(--rule); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 520px; }
+  td { padding: 7px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td code { white-space: nowrap; }
+
+  footer { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--ink-soft); }
+  @media print { body { background: #fff; } details { break-inside: avoid; } }
+</style>
+
+<div class="wrap">
+  <header class="doc">
+    <div class="eyebrow">Anleitung für die Moodle-Administration</div>
+    <h1>KI-Kursbauer an der Schulinstanz</h1>
+    <p class="lede">Mit dem Plugin <code>local_kikursbauer</code> können freigegebene Lehrkräfte ihre Moodle-Kurse von einem KI-Assistenten aufbauen lassen – nur in ihrem eigenen Kursbereich und nur mit den Rechten, die sie ohnehin haben.</p>
+    <dl class="meta">
+      <div><dt>Plugin</dt><dd>local_kikursbauer 1.1.0</dd></div>
+      <div><dt>Moodle</dt><dd>4.5 bis 5.1</dd></div>
+      <div><dt>Stand</dt><dd>08.10.2026</dd></div>
+    </dl>
+  </header>
+
+  <section>
+    <h2>Was das Plugin bei der Installation selbst einrichtet</h2>
+    <div class="auto">
+      <div><b>Dienst „KI-Kursbauer“</b>Externer Dienst mit fester Funktionsliste, aktiviert. Updates pflegen die Liste mit.</div>
+      <div><b>Recht</b><code>local/kikursbauer:use</code> – ohne dieses Recht ist der Dienst gesperrt.</div>
+      <div><b>Systemrolle „KI-Kursbauer“</b>mit diesem Recht, <code>webservice/rest:use</code> und <code>moodle/webservice:createtoken</code>.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Einrichtung</h2>
+    <ol class="steps">
+      <li><div>
+        <h3>Plugin installieren <span class="once">einmal</span></h3>
+        <div class="path">Website-Administration › Plugins › <b>Plugin installieren</b></div>
+        <p><code>local_kikursbauer.zip</code> hochladen und die Aktualisierung bestätigen. Auf der Seite „Neue Einstellungen“ bleibt <strong>Nur eigener Kursbereich</strong> eingeschaltet.</p>
+      </div></li>
+      <li><div>
+        <h3>Webservices und REST aktivieren <span class="once">einmal, falls noch aus</span></h3>
+        <div class="path">Website-Administration › Allgemein › Erweiterte Funktionen › <b>Webservices aktivieren</b></div>
+        <div class="path">Website-Administration › Server › Webservices › Protokolle verwalten › <b>REST</b></div>
+        <p class="note">Kontrolle: Website-Administration › Plugins › Lokale Plugins › KI-Kursbauer zeigt oben den Status mit vier Häkchen.</p>
+      </div></li>
+      <li><div>
+        <h3>Lehrkraft freischalten <span class="once">pro Lehrkraft</span></h3>
+        <div class="path">Website-Administration › Nutzer/innen › Rechte › <b>Systemrollen zuweisen</b> › KI-Kursbauer</div>
+        <p>Voraussetzung: Die Lehrkraft ist in ihrem Kursbereich (z. B. <em>Schuljahr › Name der Lehrkraft</em>) wie bisher <strong>Kursersteller/in</strong>. Mehr ist nicht einzustellen.</p>
+      </div></li>
+    </ol>
+    <p class="note">Die Lehrkraft holt sich den Token danach selbst: Profil › Einstellungen › <strong>Sicherheitsschlüssel</strong> › Dienst „KI-Kursbauer“.</p>
+  </section>
+
+  <section>
+    <h2>Was der Assistent darf</h2>
+    <div class="rights">
+      <div>
+        <span class="chip ok">erlaubt</span>
+        <ul>
+          <li>Kurse im eigenen Kursbereich anlegen</li>
+          <li>in eigenen Kursen Abschnitte, Seiten, Textfelder, Links, Bücher, Aufgaben, Foren, Tests, Glossare, Dateien, Ordner, H5P-Inhalte, Feedbacks und Bilder anlegen und ändern</li>
+          <li>Kursinhalte lesen, auf die die Lehrkraft Zugriff hat</li>
+        </ul>
+      </div>
+      <div>
+        <span class="chip no">gesperrt</span>
+        <ul>
+          <li>Kurse und Kursbereiche anderer Lehrkräfte – auch Teamteaching-Kurse außerhalb des eigenen Bereichs</li>
+          <li>Löschen jeglicher Inhalte</li>
+          <li>Teilnehmende, Abgaben, Bewertungen, Beiträge lesen</li>
+          <li>Tests ändern, in denen es schon Versuche gibt</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note" style="margin-top:10px">Neue Kurse, Abschnitte und Aktivitäten entstehen verborgen. Die Lehrkraft prüft sie und schaltet sie selbst sichtbar. Alle Aufrufe stehen im Log (Berichte › Logs, Quelle „ws“).</p>
+  </section>
+
+  <section>
+    <h2>Sperren und entfernen</h2>
+    <div class="rows">
+      <div class="row"><h3>Eine Lehrkraft</h3><p>Systemrolle „KI-Kursbauer“ entziehen. Ihr Token funktioniert sofort nicht mehr.</p></div>
+      <div class="row"><h3>Alle</h3><p>Server › Webservices › Externe Dienste › „KI-Kursbauer“ deaktivieren.</p></div>
+      <div class="row"><h3>Vollständig</h3><p>Plugin deinstallieren. Dienst und Rolle verschwinden, angelegte Kursinhalte bleiben als normale Moodle-Inhalte bestehen.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Gut zu wissen</h2>
+    <div class="callout">
+      <p><strong>Andere offene Dienste prüfen:</strong> Das Recht „Token erstellen“ erzeugt auf der Seite Sicherheitsschlüssel Tokens für alle Dienste, die <em>nicht</em> auf berechtigte Nutzer/innen beschränkt sind. Unter Externe Dienste kurz nachsehen, ob es außer „KI-Kursbauer“ und dem Dienst der Moodle-App weitere solche Dienste gibt.</p>
+    </div>
+    <ul>
+      <li><strong>Kursersteller auf höherer Ebene:</strong> Wer auf <em>Schuljahr</em> oder darüber Kursersteller/in oder Manager/in ist, gilt dort überall als „eigener Kursbereich“.</li>
+      <li><strong>Datenschutz:</strong> Der Dienst enthält keine Funktion, die Daten von Schülerinnen und Schülern liest. Die oder der Datenschutzbeauftragte sollte den Einsatz trotzdem freigeben.</li>
+      <li><strong>Plugin-Updates:</strong> neue ZIP-Datei wie in Schritt 1 installieren, sonst nichts.</li>
+    </ul>
+
+    <details>
+      <summary>Funktionen im Dienst „KI-Kursbauer“</summary>
+      <div class="table-scroll">
+        <table>
+          <tbody>
+            <tr><td><code>local_kikursbauer_create_course</code></td><td>Kurs im eigenen Kursbereich anlegen</td></tr>
+            <tr><td><code>local_kikursbauer_update_sections</code></td><td>Abschnitte anlegen, benennen, beschreiben</td></tr>
+            <tr><td><code>local_kikursbauer_add_module</code></td><td>Aktivität anlegen</td></tr>
+            <tr><td><code>local_kikursbauer_update_module</code></td><td>Aktivität ändern (feste Liste erlaubter Felder)</td></tr>
+            <tr><td><code>local_kikursbauer_move_module</code></td><td>Aktivität verschieben</td></tr>
+            <tr><td><code>local_kikursbauer_add_quiz_questions</code></td><td>Testfragen importieren (GIFT)</td></tr>
+            <tr><td><code>local_kikursbauer_add_glossary_entries</code></td><td>Glossareinträge anlegen</td></tr>
+            <tr><td><code>local_kikursbauer_upload_file</code></td><td>Bild in Aktivität oder Abschnitt speichern, Kachelfoto (Tiles)</td></tr>
+            <tr><td><code>local_kikursbauer_site_info</code></td><td>Aktivitätstypen und installierte H5P-Bibliotheken auflisten</td></tr>
+            <tr><td><code>local_kikursbauer_get_tools</code></td><td>Funktionsliste für den Assistenten</td></tr>
+            <tr><td><code>core_webservice_get_site_info</code>, <code>core_course_get_categories</code>, <code>core_course_get_courses_by_field</code>, <code>core_course_get_contents</code>, <code>core_course_get_course_module</code></td><td>Kurse und Struktur lesen</td></tr>
+            <tr><td><code>mod_page_…</code>, <code>mod_label_…</code>, <code>mod_url_…</code>, <code>mod_book_…</code>, <code>mod_quiz_…</code>, <code>mod_resource_…</code> <code>_get_…_by_courses</code>, <code>mod_assign_get_assignments</code></td><td>Inhalte und Einstellungen lesen (keine Abgaben, keine Versuche)</td></tr>
+            <tr><td><code>format_tiles_set_image</code></td><td>Kachel-Icon setzen (nur wenn Kursformat Tiles installiert ist)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <footer>Erstellt mit Unterstützung von Claude (KI). Plugin getestet auf Moodle 5.1.3; die Kompatibilität mit 4.5 wurde am Moodle-Quellcode geprüft. Menüpfade können je nach Sprachpaket leicht abweichen.</footer>
+  </section>
+</div>

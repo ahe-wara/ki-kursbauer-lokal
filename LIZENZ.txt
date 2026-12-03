@@ -1,0 +1,45 @@
+KI-Kursbauer Lokal – Nutzungsbedingungen
+========================================
+
+© 2026 Andreas Heid. Rechte an den eigenen Bestandteilen vorbehalten, soweit sie unten nicht eingeräumt werden.
+
+1. Was dazugehört
+   Eigene Bestandteile sind: die Anleitungen für Claude (Skills und CLAUDE.md), die Werkzeuge im
+   Arbeitsordner (tools, Arbeitsblatt-Generator, Beispiele), das Startprogramm „KI-Kursbauer Lokal“, die
+   Einrichtungs- und Bauskripte und die Anleitungen.
+   Ausgenommen sind die PHP-Dateien, die innerhalb von Moodle laufen (installer/vorlagen/*.php,
+   installer/setup/*.php). Sie stehen wie Moodle unter der GNU GPL 3 oder später.
+   Die mitgelieferte fremde Software (Moodle, Kursbauer-Plugin, Kursformat Tiles, Apache, PHP, MariaDB,
+   Python, Node.js und weitere) steht unter ihren eigenen Lizenzen, siehe DRITTANBIETER.txt. Diese
+   Bedingungen schränken die Rechte an der fremden Software nicht ein.
+
+2. Was Sie dürfen
+   - den KI-Kursbauer Lokal unentgeltlich herunterladen, installieren und für Ihren Unterricht, dessen
+     Vorbereitung und Ihre Schule nutzen,
+   - die Anleitungen und Werkzeuge für sich und Ihre Schule anpassen,
+   - die unveränderte Setup-Datei weitergeben oder auf den offiziellen Download verweisen:
+     https://github.com/ahe-wara/ki-kursbauer-lokal/releases
+   - den Quelltext lesen, prüfen lassen, selbst bauen und auf GitHub forken.
+
+3. Was Sie nicht ohne Zustimmung dürfen
+   Veränderte Fassungen weitergeben oder veröffentlichen, den KI-Kursbauer Lokal oder Teile davon verkaufen,
+   in kostenpflichtige Angebote einbauen oder unter eigenem Namen anbieten – nur mit vorheriger
+   Zustimmung von Andreas Heid. Hinweise auf Fehler und Verbesserungsvorschläge sind willkommen.
+
+4. Ihre Kurse gehören Ihnen
+   Kurse, Texte, Arbeitsblätter und Grafiken, die Sie mit dem KI-Kursbauer Lokal erstellen, sind Ihre Sache.
+   Daran beanspruche ich keine Rechte. Für Inhalte, Quellen und Urheberrechte in Ihren Kursen sind Sie
+   selbst verantwortlich.
+
+5. Nutzung auf eigene Gefahr, keine Gewährleistung
+   Der KI-Kursbauer Lokal wird unentgeltlich und so, wie er ist, zur Verfügung gestellt – ohne Gewährleistung,
+   ohne Zusage, dass er fehlerfrei läuft, und ohne Unterstützung. Inhalte, die die KI erzeugt, können
+   fachliche Fehler enthalten und müssen vor dem Einsatz im Unterricht geprüft werden.
+   Eine Haftung für Schäden – etwa an Daten, Programmen oder Geräten – ist ausgeschlossen, soweit das
+   gesetzlich zulässig ist. Das gilt nicht für Vorsatz und grobe Fahrlässigkeit sowie für Schäden an
+   Leben, Körper oder Gesundheit.
+
+6. Datenschutz
+   Das lokale Moodle läuft nur auf Ihrem Rechner. Tragen Sie keine personenbezogenen Daten von
+   Schülerinnen und Schülern ein. Was Sie in Claude eingeben, verarbeitet Anthropic nach dessen
+   Bedingungen – auch dafür sind Sie selbst verantwortlich.

@@ -1,0 +1,80 @@
+---
+name: klassenarbeit
+description: Erstellt schriftliche Klassenarbeiten aus einem Moodle-Kurs – Aufgabenteil ohne Antwortfelder, Karo-Seiten als Antwortbogen, Lösung mit Punktverteilung (auch als Raster für eine KI-gestützte Korrektur). Verwenden, sobald eine Klassenarbeit, Prüfung oder Lernzielkontrolle als Word/PDF gebraucht wird oder eine bestehende überarbeitet werden soll.
+---
+
+# Klassenarbeit erstellen
+
+Quelle der Inhalte ist immer der **Moodle-Kurs** (Info-Seiten, Arbeitsaufträge, Musterlösungen) – nicht das Lehrbuch
+und nicht die alte Arbeit. Eine alte Arbeit der Lehrkraft liefert nur **Stil, Umfang und Niveau**.
+
+## Ablauf
+1. **Alte Arbeit ansehen** (falls vorhanden): Punkte, Zeit, Aufgabenzuschnitt, Sprache.
+   PDFs mit PyMuPDF als Bild rendern, wenn das Read-Tool keinen Text liefert.
+2. **Inhalt aus dem Kurs zusammenstellen:** je Aufgabe ein Thema aus einem Projekt; Werte, Geräte und Adressen aus den
+   Projektunterlagen übernehmen, damit die Arbeit zum Kurs passt.
+3. **Inhaltsdatei schreiben:** `arbeitsblaetter/<KURS>/<KAx>/ka.js` (Muster: `arbeitsblaetter/BEISPIEL/KA1/ka.js`).
+4. **Bauen:** `node build_ka.js <KURS>/<KAx>` im Ordner `arbeitsblaetter/generator` (beim Installer „KI-Kursbauer Lokal“ das
+   mitgelieferte Node, Pfad in CLAUDE.md), dann
+   `powershell -File to_pdf.ps1 -Folder <voller Pfad>`.
+5. **Ansehen:** Seiten als Kontaktbogen prüfen (Umbrüche, Abstände, Tabellen) – erst dann der Lehrkraft schicken.
+
+## Aufbau
+- **Kopf:** `BFK` · Datum/Name/Klasse · Logo. Titelblock: „Klassenarbeit Nr. x“, Thema, Hinweise
+  („Erlaubte Hilfsmittel: …“, „Kein Bleistift!“), „Viel Erfolg!“; rechts der Kasten mit **Zeit, Gesamtpunktzahl,
+  Erreichte Punktzahl, Note, Schnitt**. Danach **Trennlinie** und Abstand.
+- **Aufgabenkopf:** „Aufgabe 1 – Thema“ links, „(_____ / 7 Punkte)“ rechts.
+- **Punkte hinter jeder Teilfrage:** `a) … (3 P)`. Der Generator prüft, dass die Summe der Teilpunkte die
+  Aufgabenpunktzahl ergibt, und bricht sonst ab.
+- **Keine Antwortfelder zwischen den Aufgaben** (erleichtert Scan/OCR für eine KI-gestützte Korrektur): Alle Aufgaben stehen
+  hintereinander, danach **Karo-Seiten** als Antwortbogen mit der Zeile „Antwortbogen Seite x von y – Aufgabennummer
+  immer davorschreiben“.
+- **Tabellen mit Lücken nie zum Ausfüllen abdrucken** (beim Scannen fehlen sonst die Antworten). Stattdessen **nummerierte Lücken**
+  `(1) … (5)` in der Tabelle und die Anweisung „Schreiben Sie zu jeder Nummer den passenden Eintrag auf den Antwortbogen.
+  **Nicht in die Tabelle schreiben.**“
+- **Angabe-Tabellen** stehen **vor** den Teilaufgaben, direkt unter dem einleitenden Satz.
+- **Eine Aufgabe bleibt auf einer Seite** (keepNext). Lieber etwas Weißraum am Seitenende als eine Tabelle oder
+  Abbildung getrennt von ihrer Aufgabe. `neueSeite: true` an einer Aufgabe erzwingt einen Seitenumbruch davor.
+- **Lösung** als eigenes Dokument „… - Lösung“: dieselben Aufgaben, darunter die Lösung im roten Kasten mit der
+  **Punktverteilung je Teilaufgabe** („(je 1 P = 3 P)“, „bei einem Fehler 1 P“) – zugleich das Bewertungsraster.
+- Im Fuß steht **kein KI-Hinweis** (`ki: false` in `build_ka.js`), nur Kürzel und Seitenzahl.
+
+## Operatoren (Pflicht)
+Gilt im ganzen Kurs – auch für Multiple-Choice-Stämme und die Fragen der Selbsttests.
+Jede Teilaufgabe beginnt mit einem **Operator**, nie mit einer Frage. „Wie viele Geräte lassen sich betreiben?“ ist falsch,
+richtig ist „**Berechnen** Sie, wie viele Geräte sich betreiben lassen.“ Kein Fragezeichen in einer Aufgabenstellung.
+
+| Anforderung | Operatoren |
+|---|---|
+| wiedergeben | Nennen Sie · Benennen Sie · Geben Sie an · Beschreiben Sie · Markieren Sie |
+| verstehen und anwenden | Erläutern Sie · Ordnen Sie zu · Berechnen Sie · Ermitteln Sie · Bestimmen Sie · Ergänzen Sie · Zeichnen Sie |
+| beurteilen und übertragen | Begründen Sie · Beurteilen Sie · Vergleichen Sie · Bewerten Sie · Nehmen Sie begründet Stellung · Entwickeln Sie |
+
+- Statt „Erklären Sie“ durchgehend **„Erläutern Sie“** verwenden.
+- Mehrere Teilleistungen in einer Teilaufgabe mit **je eigenem Operator** aneinanderreihen. Die Punkte dahinter zeigen,
+  wie viele Teilleistungen erwartet werden.
+
+## Nur behandelter Stoff
+Vor dem Schreiben prüfen, **welche Einheiten zum Prüfungstermin wirklich dran waren**. Themen späterer Einheiten dürfen weder
+in Aufgaben noch in Transferfragen vorausgesetzt werden. Begriffe, die nur nebenbei vorkamen, dürfen als **Angabe** stehen,
+aber nicht abgefragt werden. Keine Portnummern o. Ä. auswendig abfragen – in der Angabe nennen und Verständnis prüfen.
+
+## Niveau und Umfang
+- Richtwert: **30 Punkte je 45 min** (35 P sind für Berufsschulklassen meist zu viel), 4–5 Aufgaben mit 6–8 Punkten.
+- Fachschule/Erwachsene: zwei bis vier **Transferaufgaben** (Störung erklären, Einstellung vorschlagen, Entscheidung begründen);
+  im Kopf von `ka.js` vermerken, welche Teilaufgaben das sind.
+- Rechenaufgaben kosten Zeit: höchstens eine größere pro Arbeit.
+- **Je Arbeit nur eines von zwei verwandten Themen**, damit das andere für die **Nachschreibearbeit** bleibt
+  (gleicher Aufbau, andere Zahlen).
+- Nach dem Bau der Lehrkraft sagen, welche Teile am meisten Zeit brauchen, und einen Kürzungsvorschlag machen.
+
+## Technik
+- Inhalt in `ka.js`: `{ datei, nr, thema, zeit, karoseiten, hinweise, aufgaben: [{ thema, punkte, neueSeite?, bloecke: [...] }] }`.
+  Blöcke: `{ t }` Einleitungssatz · `{ pre }` Code/Mitschnitt · `{ tabelle: { kopf, zeilen, breiten, hoehe } }` ·
+  `{ bild, bildbreite }` · `{ items: ['Text' | ['Text', Punkte]], loesung: ['a) …'] }`.
+- Bausteine in `generator/layout.js`: `pruefungskopf()`, `pruefungsaufgabe()`, `seitenumbruch()`, `grid()`,
+  `dataTable()`, `solution()`.
+- **Karo-Seiten:** 45 Zeilen je Seite (`karozeilen` in `ka.js` ändert das); nach jeder Änderung die Seitenzahl des PDFs prüfen
+  (Aufgabenseiten + `karoseiten`).
+- **Word-Falle:** Ist ein Ziel-PDF geöffnet, bricht `to_pdf.ps1` mit einer COMException ab.
+- Mehrzeiliger Code (`pre`) wird zeilenweise gesetzt; Teilaufgaben mit `keepLines`, damit keine Frage über den Seitenrand bricht.
