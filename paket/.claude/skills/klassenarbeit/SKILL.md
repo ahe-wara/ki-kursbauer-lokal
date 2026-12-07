@@ -88,6 +88,27 @@ richtig ist „**Berechnen** Sie, wie viele Geräte sich betreiben lassen.“ Ke
 - Mehrere Teilleistungen in einer Teilaufgabe mit **je eigenem Operator** aneinanderreihen. Die Punkte dahinter zeigen,
   wie viele Teilleistungen erwartet werden.
 
+## Jede Aufgabe steht für sich
+- **Ausgangssituation:** Braucht die Arbeit ein gemeinsames Szenario, steht es **vor Aufgabe 1** (`szenario` in `ka.js`),
+  **zwei bis drei Sätze**: Betrieb, beteiligte Geräte oder Personen. Es gibt nur den Rahmen vor, keine Werte zum Rechnen.
+- **Unabhängig lösbar:** Jede Aufgabe enthält alle Angaben, die sie braucht – im Einleitungssatz, in einer Tabelle oder
+  Abbildung. Keine Aufgabe braucht Werte aus einer anderen, und keine verrät die Antwort einer anderen. Beispiel für einen
+  Fehler: Aufgabe 2 fragt, ob ein Notebook den Server erreicht, und Aufgabe 3 erwähnt nebenbei „vom Notebook aus antwortet der
+  Server“. Teilaufgaben **innerhalb** einer Aufgabe dürfen aufeinander aufbauen.
+- **Kein Unterrichtswissen über das Szenario voraussetzen:** kein „wie im Unterricht besprochen“, kein „laut Projektunterlagen“.
+  Was die Klasse im Kurs über den Betrieb erfahren hat (Adressen, Einstellungen, Geräteliste), muss in der Aufgabe stehen, wenn
+  die Lösung es braucht.
+- **Prüfschritt Musterlösung:** Jede Angabe der Lösung Satz für Satz gegen Text, Tabelle und Abbildung **dieser** Aufgabe
+  halten. Steht ein Wert nur im Kurs, gehört er in die Aufgabe – sonst verliert, wer gefehlt hat, Punkte für fehlendes Szenariowissen.
+- **Jede Aufgabe prüft ihr eigenes Thema.** Keine Teilaufgabe nimmt den Stoff einer anderen Aufgabe vorweg (z. B. keine
+  Routing-Frage in der Subnetz-Aufgabe, wenn eine eigene Routing-Aufgabe folgt).
+- **Abbildungen aus dem Kurs** auf verräterische Beschriftungen prüfen (Fußnoten, eingetragene Lösungswerte) und bei Bedarf
+  eine eigene Fassung für die Arbeit zeichnen.
+- **Widerspruchsfrei:** Kein Gerät auf der Adresse eines anderen, Lösungsbeispiele nicht auf Werten, die schon belegt sind.
+  Was die Aufgabe nicht angibt, wird in der Lösung nicht abgezogen.
+- **Seitenkontrolle:** Nach dem Einfügen der Ausgangssituation prüfen, ob Aufgabe 1 noch auf Seite 1 passt. Mitschnitte so
+  umbrechen, dass Word keine Zeile selbst bricht (bei Hex-Dumps etwa 20 Byte je Zeile).
+
 ## Nur behandelter Stoff
 Vor dem Schreiben prüfen, **welche Einheiten zum Prüfungstermin wirklich dran waren**. Themen späterer Einheiten dürfen weder
 in Aufgaben noch in Transferfragen vorausgesetzt werden. Begriffe, die nur nebenbei vorkamen, dürfen als **Angabe** stehen,
@@ -103,7 +124,8 @@ aber nicht abgefragt werden. Keine Portnummern o. Ä. auswendig abfragen – in 
 - Nach dem Bau der Lehrkraft sagen, welche Teile am meisten Zeit brauchen, und einen Kürzungsvorschlag machen.
 
 ## Technik
-- Inhalt in `ka.js`: `{ datei, nr, thema, zeit, karoseiten, hinweise, aufgaben: [{ thema, punkte, neueSeite?, bloecke: [...] }] }`.
+- Inhalt in `ka.js`: `{ datei, nr, thema, zeit, karoseiten, hinweise, szenario?, aufgaben: [{ thema, punkte, neueSeite?, bloecke: [...] }] }`.
+  `szenario` (Text oder Liste) erscheint als „Ausgangssituation:“ vor Aufgabe 1; weglassen, wenn keins nötig ist.
   Blöcke: `{ t }` Einleitungssatz · `{ pre }` Code/Mitschnitt · `{ tabelle: { kopf, zeilen, breiten, hoehe } }` ·
   `{ bild, bildbreite }` · `{ items: ['Text' | ['Text', Punkte]], loesung: ['a) …'] }`.
 - Bausteine in `generator/layout.js`: `pruefungskopf()`, `pruefungsaufgabe()`, `seitenumbruch()`, `grid()`,

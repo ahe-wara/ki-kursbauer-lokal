@@ -35,7 +35,7 @@ function block(b, loesung, nr) {        // nr: laufender Buchstabe – Teilaufga
   if (b.tabelle) out.push(L.dataTable(b.tabelle.kopf, b.tabelle.zeilen, b.tabelle.breiten
     ? b.tabelle.breiten.map((x) => Math.floor(L.W * x / b.tabelle.breiten.reduce((a, c) => a + c, 0)))
     : undefined, b.tabelle.hoehe));
-  if (b.tabelle) out.push(L.spacer(220));
+  if (b.tabelle) out.push(L.para(L.run(''), { spacing: { before: 0, after: 220 }, keepNext: true }));   // kein spacer: der würde die Kette der Aufgabe unterbrechen
   if (b.bild) out.push(...L.image(abs(b.bild), b.bildbreite || 430, b.bildunterschrift, true));
   if (loesung && b.loesung) out.push(L.solution(b.loesung));
   return out;
@@ -44,6 +44,11 @@ function block(b, loesung, nr) {        // nr: laufender Buchstabe – Teilaufga
 function doc(loesung) {
   const kinder = [...L.pruefungskopf(K.nr, K.thema + (loesung ? ' – Lösung' : ''), K.zeit,
     K.aufgaben.reduce((s, a) => s + a.punkte, 0), K.hinweise)];
+  // Übergeordnetes Szenario (optional): kurz vor Aufgabe 1; alles, was eine Aufgabe zum Lösen braucht, steht trotzdem in der Aufgabe selbst
+  if (K.szenario) {
+    [].concat(K.szenario).forEach((s, i) => kinder.push(L.para(L.rich((i === 0 ? '**Ausgangssituation:** ' : '') + s), { spacing: { before: 0, after: 100, line: 300 } })));
+    kinder.push(L.spacer(80));
+  }
   K.aufgaben.forEach((a, i) => {
     if (a.neueSeite) kinder.push(L.seitenumbruch());   // Aufgabe soll auf einer neuen Seite beginnen
     kinder.push(L.pruefungsaufgabe(i + 1, a.thema, a.punkte));
