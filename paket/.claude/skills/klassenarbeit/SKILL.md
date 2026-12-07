@@ -88,15 +88,20 @@ Gilt im ganzen Kurs – auch für Multiple-Choice-Stämme und die Fragen der Sel
 Jede Teilaufgabe beginnt mit einem **Operator**, nie mit einer Frage. „Wie viele Geräte lassen sich betreiben?“ ist falsch,
 richtig ist „**Berechnen** Sie, wie viele Geräte sich betreiben lassen.“ Kein Fragezeichen in einer Aufgabenstellung.
 
-| Anforderung | Operatoren |
+| Anforderungsbereich | Operatoren |
 |---|---|
-| wiedergeben | Nennen Sie · Benennen Sie · Geben Sie an · Beschreiben Sie · Markieren Sie |
-| verstehen und anwenden | Erläutern Sie · Ordnen Sie zu · Berechnen Sie · Ermitteln Sie · Bestimmen Sie · Ergänzen Sie · Zeichnen Sie |
-| beurteilen und übertragen | Begründen Sie · Beurteilen Sie · Vergleichen Sie · Bewerten Sie · Nehmen Sie begründet Stellung · Entwickeln Sie |
+| **I** Wiedergeben | Nennen Sie · Benennen Sie · Geben Sie an · Beschreiben Sie · Bestimmen Sie |
+| **II** Anwenden und übertragen | Erläutern Sie · Ordnen Sie zu · Berechnen Sie · Ermitteln Sie · Ergänzen Sie · Zeichnen Sie · Vergleichen Sie · Begründen Sie |
+| **III** Beurteilen | Beurteilen Sie · Bewerten Sie · Nehmen Sie begründet Stellung · Entwickeln Sie |
+
+Zuordnung nach den Operatorenlisten der Bildungspläne Baden-Württemberg 2016 (dort ist z. B. „begründen“ Bereich II).
 
 - Statt „Erklären Sie“ durchgehend **„Erläutern Sie“** verwenden.
 - Mehrere Teilleistungen in einer Teilaufgabe mit **je eigenem Operator** aneinanderreihen. Die Punkte dahinter zeigen,
   wie viele Teilleistungen erwartet werden.
+- **Von leicht nach schwer:** Innerhalb jeder Aufgabe steigen die Teilaufgaben von Bereich I über II zu III. Die Arbeit
+  beginnt mit einer Teilaufgabe aus Bereich I (Nennen/Angeben), damit jede Person einen Einstieg findet. Beim Umstellen die
+  Lösung mittauschen und Verweise wie „Ihr Ergebnis aus a)“ prüfen.
 
 ## Jede Aufgabe steht für sich
 - **Ausgangssituation:** Braucht die Arbeit ein gemeinsames Szenario, steht es **vor Aufgabe 1** (`szenario` in `ka.js`),
