@@ -64,7 +64,10 @@ und nicht die alte Arbeit. Eine alte Arbeit der Lehrkraft liefert nur **Stil, Um
 - **Eine Aufgabe bleibt auf einer Seite** (keepNext). Lieber etwas Weißraum am Seitenende als eine Tabelle oder
   Abbildung getrennt von ihrer Aufgabe. `neueSeite: true` an einer Aufgabe erzwingt einen Seitenumbruch davor.
 - **Lösung** als eigenes Dokument „… - Lösung“: dieselben Aufgaben, darunter die Lösung im roten Kasten mit der
-  **Punktverteilung je Teilaufgabe** („(je 1 P = 3 P)“, „bei einem Fehler 1 P“) – zugleich das Bewertungsraster.
+  **Punktverteilung je Teilaufgabe** („(je Lücke 0,5 P)“, „(Formel 1 P · Ergebnis 1 P)“) – zugleich das Bewertungsraster.
+- **Andere richtige Antworten zulassen:** Bei jeder Teilaufgabe, die mehr als eine richtige Antwort zulässt (Auswahl
+  „zwei aus“, Beispiele mit „z. B.“, Begründungen, Vorteile, Ursachen, frei wählbare Werte), steht in der Lösung vor der
+  Punkteklammer der Satz **„Weitere fachlich korrekte Antworten sind als richtig zu werten.“**
 - Im Fuß steht **kein KI-Hinweis** (`ki: false` in `build_ka.js`), nur Kürzel und Seitenzahl.
 
 ## Hinweis an die Lehrkraft (bei jeder neuen Arbeit, einmal kurz)
