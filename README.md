@@ -57,7 +57,8 @@ flowchart LR
 Klassenarbeiten entstehen als Aufgaben, Antwortbogen und Lösung – gescannt werden nur die Antwortbögen.
 Zum Korrigieren passt [Koreki](https://koreki.org) (vom selben Entwickler): liest Handschrift, vergleicht mit Ihrer Lösung
 und schlägt Punkte vor, die Note vergeben Sie. Die Desktop-Version ist für den nicht-kommerziellen Einsatz kostenlos und
-läuft auf Wunsch rein lokal. Der mitgelieferte **Koreki-Check** prüft vorher, ob sich Ihre Arbeit gut korrigieren lässt.
+läuft auf Wunsch rein lokal. Der mitgelieferte **Koreki-Check** prüft vorher, ob sich Ihre Arbeit gut korrigieren lässt. Im lokalen Moodle ist das
+Koreki-Plugin schon dabei: „Mit Koreki verbinden“ im Startfenster zeigt Adresse und Schlüssel für Koreki.
 
 ## Linux und Mac
 
@@ -104,7 +105,7 @@ Die eigenen Teile (Skills, Werkzeuge, Startprogramm, Einrichtungsskripte, Anleit
 [Nutzungsbedingungen](LIZENZ.txt): frei für den Unterricht und die eigene Schule, unveränderte Weitergabe erlaubt,
 veränderte Fassungen und kommerzielle Nutzung nur mit Zustimmung, Nutzung auf eigene Gefahr. Die PHP-Dateien, die in
 Moodle laufen, stehen wie Moodle unter der GNU GPL 3.
-Mitgelieferte fremde Software (Moodle, Kursbauer-Plugin, Tiles, MariaDB, Apache, PHP, Python, Node.js, PyMuPDF …)
+Mitgelieferte fremde Software (Moodle, Kursbauer-Plugin, Koreki-Plugin, Tiles, MariaDB, Apache, PHP, Python, Node.js, PyMuPDF …)
 behält ihre eigenen Lizenzen; die Übersicht steht in [installer/vorlagen/DRITTANBIETER.txt](installer/vorlagen/DRITTANBIETER.txt).
 
 Erstellt mit Unterstützung von Claude (KI).

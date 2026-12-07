@@ -2,7 +2,7 @@
 
     python installer/laden.py
 
-    python installer/laden.py --plugin       # nur prüfen, ob es beim Kollegen ein neueres Kursbauer-Plugin gibt
+    python installer/laden.py --plugin       # nur prüfen, ob es Neues gibt (Kursbauer beim Kollegen, Koreki, Moodle)
     python installer/laden.py --koreki       # Koreki-Check (Skill) von hilfe.koreki.org nach paket/ holen
     python installer/laden.py --quellen      # Quelltext der GPL-/AGPL-Binärteile → _bau/ausgabe/quellen (für das Release)
 
@@ -12,6 +12,9 @@ Kursbauer-Plugin: Quelle ist der eigene Fork (KURSBAUER), festgelegt auf einen T
 Kollegen (KURSBAUER_QUELLE). Vor jedem neuen Installer prüft `plugin_neuigkeiten()`, ob es dort Neues gibt – dann den Fork
 abgleichen („Sync fork“), neuen Tag setzen und KURSBAUER hier nachziehen. Eigene Zwischenstände: siehe LIESMICH.md.
 
+Koreki-Plugin (local_koreki): öffentliches Repo von Koreki, festgelegt auf einen Tag mit Prüfsumme. Neue Fassung: Tag und
+sha256 in KOREKI_PLUGIN nachziehen; `--plugin` meldet neuere Tags.
+
 Koreki-Check: Der Skill wird bei Koreki gepflegt (einzige Quelle) und hier nie von Hand bearbeitet. Vor jedem Release
 `--koreki` laufen lassen und eine Änderung ganz normal committen; bauen.py meldet, wenn die Kopie im Paket veraltet ist.
 """
@@ -20,13 +23,27 @@ import hashlib, json, os, sys, urllib.request
 HIER = os.path.dirname(os.path.abspath(__file__))
 ZIEL = os.path.join(HIER, '_bau', 'downloads')
 
+# Moodle: genaue Version mit Prüfsumme (von packaging.moodle.org/stable<zweig>/moodle-<version>.zip.sha256). Nie auf eine
+# ältere Version zurückgehen als die zuletzt ausgelieferte – Moodle lässt sich nicht zurückstufen. Eine neue Hauptversion
+# (anderer Zweig) ist ein eigenes Release: Plugins (v. a. Tiles) und PHP-Version vorher prüfen, Update-Test mit echten Daten.
+MOODLE = {'version': '5.1.10', 'zweig': '501',
+          'sha256': 'a175f2938ab871c437327101fe5aa60a104ca6ff53212ab6408601afbf4384e4'}
+MOODLE_ZIP = f"moodle-{MOODLE['version']}.zip"
+
 # Kursbauer-Plugin: eigener Fork, Tag, Commit des Tags, sha256 des GitHub-Archivs
-KURSBAUER = {'repo': 'ahe-wara/moodle-local_kikursbauer', 'tag': 'v1.2.0',
-             'commit': '97867395b19bb619933b2f1899a3bc810f948500',
-             'sha256': '2b6c8744698af55e210064e9aa93b9c8c2c84236bae7580cfe11ccd9dcd13fc4'}
+KURSBAUER = {'repo': 'ahe-wara/moodle-local_kikursbauer', 'tag': 'v1.2.0-ahe.2',
+             'commit': '9b6a553c482a20cad48d3e5861135fe900592caa',
+             'sha256': '1b9b78296d6718c12294bbaaaec426fb09a8273e8b817cd517e9152784280e3e'}
 KURSBAUER_QUELLE = 'AndreasFranzSchweizer/moodle-local_kikursbauer'
 KURSBAUER_ZIP = f"local_kikursbauer-{KURSBAUER['tag']}.zip"
 KURSBAUER_ORDNER = f"moodle-local_kikursbauer-{KURSBAUER['tag'].lstrip('v')}/"   # Wurzelordner im Archiv
+
+# Koreki-Plugin: Versuche aus Moodle-Tests in Koreki holen und Punkte zurückschreiben (Dienst „Koreki“)
+KOREKI_PLUGIN = {'repo': 'koreki-org/moodle-local_koreki', 'tag': 'v0.5.0',
+                 'commit': 'd25734a',
+                 'sha256': '423a773c827d03455ed6c48babd3231079f5436ba421e3e4ec3578a6f56c6633'}
+KOREKI_PLUGIN_ZIP = f"local_koreki-{KOREKI_PLUGIN['tag']}.zip"
+KOREKI_PLUGIN_ORDNER = f"moodle-local_koreki-{KOREKI_PLUGIN['tag'].lstrip('v')}/"
 
 # Werkzeuge, die aus der Bau-Umgebung übernommen werden – bauen.py prüft, dass genau diese Versionen installiert sind
 PYTHON_PAKETE = {'PyMuPDF': '1.28.0', 'numpy': '2.5.0'}
@@ -41,8 +58,7 @@ QUELLEN = {
 
 # Name: (URL, Prüfsummen-Art, Prüfsumme oder URL der Prüfsumme oder None)
 DATEIEN = {
-    'moodle-latest-501.zip': ('https://packaging.moodle.org/stable501/moodle-latest-501.zip',
-                              'sha256', 'https://packaging.moodle.org/stable501/moodle-latest-501.zip.sha256'),
+    MOODLE_ZIP: (f"https://packaging.moodle.org/stable{MOODLE['zweig']}/{MOODLE_ZIP}", 'sha256', MOODLE['sha256']),
     'langpack-de-501.zip': ('https://packaging.moodle.org/langpack/5.1/de.zip', None, None),
     'format_tiles-2026012570.zip': ('https://marketplace.moodle.com/api/plugins/format_tiles/versions/2026012570/download', None, None),
     'php-8.4.28-Win32-vs17-x64.zip': ('https://downloads.php.net/~windows/releases/php-8.4.28-Win32-vs17-x64.zip',
@@ -53,6 +69,8 @@ DATEIEN = {
     'python-3.14.10-embed-amd64.zip': ('https://www.python.org/ftp/python/3.14.10/python-3.14.10-embed-amd64.zip', None, None),
     KURSBAUER_ZIP: (f"https://github.com/{KURSBAUER['repo']}/archive/refs/tags/{KURSBAUER['tag']}.zip",
                     'sha256', KURSBAUER['sha256']),
+    KOREKI_PLUGIN_ZIP: (f"https://github.com/{KOREKI_PLUGIN['repo']}/archive/refs/tags/{KOREKI_PLUGIN['tag']}.zip",
+                        'sha256', KOREKI_PLUGIN['sha256']),
     f'node-{NODE_VERSION}-LICENSE.txt': (f'https://raw.githubusercontent.com/nodejs/node/v{NODE_VERSION}/LICENSE', None, None),
     'innosetup-7.1.1-x64.exe': ('https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe', None, None),
 }
@@ -99,12 +117,52 @@ def plugin_neuigkeiten():
         meldungen.append(f"Kursbauer-Plugin: beim Kollegen {vgl['ahead_by']} neue Commit(s) seit {KURSBAUER['tag']}:")
         meldungen += [f"  - {c['commit']['committer']['date'][:10]} {c['commit']['message'].splitlines()[0]}"
                       for c in vgl.get('commits', [])[-10:]]
-    neuer = tags[:tags.index(KURSBAUER['tag'])] if KURSBAUER['tag'] in tags else tags[:1]
+    basis = KURSBAUER['tag'].split('-ahe')[0]     # eigener Zwischenstand v1.2.0-ahe.1 baut auf v1.2.0 des Originals auf
+    neuer = tags[:tags.index(basis)] if basis in tags else tags[:1]
     if neuer:
         meldungen.append(f"Kursbauer-Plugin: neuere Version(en) beim Kollegen: {', '.join(neuer)}")
     if meldungen:
         meldungen.append('→ Fork abgleichen (Sync fork), Tag setzen, KURSBAUER in laden.py nachziehen – oder bewusst beim Stand bleiben.')
     return meldungen
+
+
+def _gibt_es(url):
+    try:
+        urllib.request.urlopen(urllib.request.Request(url, headers=UA, method='HEAD'), timeout=30)
+        return True
+    except Exception:
+        return False
+
+
+def moodle_neuigkeiten():
+    """Meldet neuere Moodle-Versionen im selben Zweig (Fehler- und Sicherheitskorrekturen) und neue Hauptversionen
+    (leer = nichts Neues). Fragt packaging.moodle.org nach den nächsten Versionsnummern."""
+    haupt, neben, punkt = (int(x) for x in MOODLE['version'].split('.'))
+    zweig = lambda h, n: f'{h}{n:02d}'   # noqa: E731  5.1 → 501
+    meldungen = []
+    neuer, p = [], punkt + 1
+    while p <= punkt + 6 and _gibt_es(f"https://packaging.moodle.org/stable{MOODLE['zweig']}/moodle-{haupt}.{neben}.{p}.zip"):
+        neuer.append(f'{haupt}.{neben}.{p}')
+        p += 1
+    if neuer:
+        meldungen.append(f"Moodle: neuere Version im Zweig {haupt}.{neben}: {', '.join(neuer)} → MOODLE in laden.py nachziehen "
+                         '(Prüfsumme aus der .sha256-Datei), neu bauen, Update testen.')
+    zweige = [f'{h}.{n}' for h, n in [(haupt, neben + i) for i in range(1, 6)] + [(haupt + 1, 0), (haupt + 1, 1)]
+              if _gibt_es(f'https://packaging.moodle.org/stable{zweig(h, n)}/moodle-latest-{zweig(h, n)}.zip')]
+    if zweige:
+        meldungen.append(f"Moodle: neue Hauptversion(en): {', '.join(zweige)} – nur als eigenes Release (Tiles und Plugins "
+                         'für die neue Version vorhanden? PHP-Version? Update-Test mit echten Kursdaten).')
+    return meldungen
+
+
+def koreki_plugin_neuigkeiten():
+    """Meldet neuere Tags des Koreki-Plugins (leer = nichts Neues)."""
+    try:
+        tags = [t['name'] for t in _api(f"repos/{KOREKI_PLUGIN['repo']}/tags")]
+    except Exception as e:                       # kein Netz, API-Grenze …
+        return [f'Koreki-Plugin: konnte nicht nachsehen ({e}).']
+    neuer = tags[:tags.index(KOREKI_PLUGIN['tag'])] if KOREKI_PLUGIN['tag'] in tags else tags[:1]
+    return [f"Koreki-Plugin: neuere Version(en): {', '.join(neuer)} → Tag und sha256 in KOREKI_PLUGIN nachziehen."] if neuer else []
 
 
 def koreki_check(schreiben=False):
@@ -138,6 +196,8 @@ def main():
         return
     if '--plugin' in sys.argv:
         print(chr(10).join(plugin_neuigkeiten()) or f"Kursbauer-Plugin: {KURSBAUER['tag']} ist aktuell (nichts Neues beim Kollegen).")
+        print(chr(10).join(koreki_plugin_neuigkeiten()) or f"Koreki-Plugin: {KOREKI_PLUGIN['tag']} ist aktuell.")
+        print(chr(10).join(moodle_neuigkeiten()) or f"Moodle: {MOODLE['version']} ist die neueste Version im Zweig.")
         return
     ziel, liste = ZIEL, DATEIEN
     if '--quellen' in sys.argv:

@@ -158,6 +158,44 @@ static class Dienste
             File.Copy(f, ziel + f.Substring(quelle.Length), true);
     }
 
+    /// <summary>Kopiert vor einem Update den Datenbankordner nach Datenordner\sicherung_vor_update (die Datenbank läuft da noch
+    /// nicht). Es gibt immer nur eine Sicherung. Gibt es schon eine für genau diesen neuen Stand – etwa weil die Aktualisierung
+    /// abgebrochen ist –, bleibt sie stehen und wird nicht mit der halb aktualisierten Datenbank überschrieben.</summary>
+    static void SichernVorUpdate(string stand, string alterStand, Action<string> status)
+    {
+        string ziel = Path.Combine(Daten, "sicherung_vor_update");
+        string kennung = Path.Combine(ziel, "fuer_stand.txt");
+        if (File.Exists(kennung) && File.ReadAllText(kennung).Trim() == stand)
+        {
+            Log("Sicherung vor dem Update auf " + stand + " liegt schon vor");
+            return;
+        }
+        status("Update: Sicherung der Datenbank …");
+        try
+        {
+            if (Directory.Exists(ziel)) Directory.Delete(ziel, true);
+            KopiereOrdner(Path.Combine(Daten, "db"), Path.Combine(ziel, "db"));
+            File.WriteAllText(Path.Combine(ziel, "LIESMICH.txt"),
+                "Sicherung der Datenbank vom " + DateTime.Now + ", angelegt vor dem Update von Bau-Stand " + alterStand +
+                " auf " + stand + "." + Environment.NewLine + Environment.NewLine +
+                "Zurückholen, falls die Aktualisierung fehlgeschlagen ist:" + Environment.NewLine +
+                "1. KI-Kursbauer Lokal beenden." + Environment.NewLine +
+                "2. Die vorherige Version von KI-Kursbauer Lokal wieder installieren (die Sicherung passt nur zu ihr)." +
+                Environment.NewLine +
+                "3. Den Ordner „db“ im Datenordner löschen und den Ordner „db“ von hier an seine Stelle kopieren." +
+                Environment.NewLine + "4. Die Datei claude_eingetragen.txt im Datenordner löschen, dann starten." + Environment.NewLine +
+                Environment.NewLine + "Hochgeladene Dateien (moodledata) werden nicht mitgesichert; Moodle legt sie beim Update " +
+                "nicht neu an, sie passen weiter zur gesicherten Datenbank." + Environment.NewLine, Encoding.UTF8);
+            File.WriteAllText(kennung, stand);   // zuletzt: erst damit gilt die Sicherung als vollständig
+            Log("Datenbank gesichert vor dem Update auf " + stand);
+        }
+        catch (Exception e)
+        {
+            throw new Exception("Vor dem Update konnte die Datenbank nicht gesichert werden (" + e.Message + "). " +
+                "Ist genug Platz auf dem Laufwerk? Ohne Sicherung wird Moodle nicht aktualisiert.");
+        }
+    }
+
     /// <summary>Startet alles. Meldet den Fortschritt über status(); wirft eine Ausnahme mit lesbarem Text bei Fehlern.</summary>
     public static void Starten(Action<string> status)
     {
@@ -172,6 +210,13 @@ static class Dienste
             Log("Erster Start, kopiere Vorlage");
             KopiereOrdner(Path.Combine(App, "vorlage"), Daten);
         }
+
+        // Bau-Stand (version.txt): ändert er sich, war das ein Update – dann vor allem anderen die Datenbank sichern.
+        string marke = Path.Combine(Daten, "claude_eingetragen.txt");
+        string stand = File.Exists(Path.Combine(App, "version.txt")) ? File.ReadAllText(Path.Combine(App, "version.txt")).Trim() : "";
+        bool neuerStand = !File.Exists(marke) || File.ReadAllText(marke).Trim() != stand;
+        if (neuerStand && !ersterStart)
+            SichernVorUpdate(stand, File.Exists(marke) ? File.ReadAllText(marke).Trim() : "unbekannt", status);
 
         status("Datenbank startet …");
         string db = Vorwaerts(App) + "/mariadb";
@@ -194,10 +239,18 @@ static class Dienste
                     Path.Combine(Daten, "logs", "ersteinrichtung.log"));
         }
         // Beim ersten Start und nach jedem Update (anderer Bau-Stand in version.txt): Claude-Eintrag und Arbeitsordner auffrischen
-        string marke = Path.Combine(Daten, "claude_eingetragen.txt");
-        string stand = File.Exists(Path.Combine(App, "version.txt")) ? File.ReadAllText(Path.Combine(App, "version.txt")).Trim() : "";
-        if (!File.Exists(marke) || File.ReadAllText(marke).Trim() != stand)
+        if (neuerStand)
         {
+            // Nach einem Update: Die Datenbank im Datenordner stammt von der alten Version – Moodle und Plugins aktualisieren.
+            // Beim allerersten Start passt die Vorlage zum Programm, dann ist nichts zu tun.
+            if (!ersterStart)
+            {
+                status("Update: Moodle wird aktualisiert (kann einige Minuten dauern) …");
+                if (Ausfuehren(php, Q(Path.Combine(moodle, "admin", "cli", "upgrade.php")) + " --non-interactive", moodle,
+                        "aktualisierung.log") != 0)
+                    throw new Exception("Die Aktualisierung von Moodle ist fehlgeschlagen. Details: " +
+                        Path.Combine(Daten, "logs", "aktualisierung.log"));
+            }
             status("Claude wird mit Moodle verbunden …");
             int rc = Ausfuehren(Path.Combine(App, "python", "python.exe"),
                 Q(Path.Combine(App, "setup", "claude_eintragen.py")) + " " + Q(App) + " " + Q(Daten) + " " +
@@ -206,6 +259,23 @@ static class Dienste
                 throw new Exception("Claude konnte nicht verbunden werden. Details: " +
                     Path.Combine(Daten, "logs", "claude_eintragen.log"));
             File.WriteAllText(marke, stand);
+        }
+
+        // Schlüssel für Koreki (Dienst „Koreki“): eigener je Installation, auch für Installationen aus der Zeit vor dem Koreki-Plugin
+        if (!File.Exists(Path.Combine(Daten, "koreki_token.txt")))
+        {
+            status("Zugang für Koreki wird eingerichtet …");
+            if (Ausfuehren(php, Q(Path.Combine(App, "setup", "koreki_zugang.php")), moodle, "koreki_zugang.log") != 0)
+                Log("Koreki-Schlüssel konnte nicht erzeugt werden, siehe logs/koreki_zugang.log");
+        }
+
+        // Einmalig: den Admin in allen vorhandenen Kursen als Lehrkraft einschreiben. Neue Kurse schreibt der Kursbauer
+        // selbst ein (ab 1.2.0+ahe.2); ältere Kurse wären sonst für Koreki („Aus Moodle holen“) unsichtbar.
+        if (!File.Exists(Path.Combine(Daten, "admin_eingeschrieben.txt")))
+        {
+            status("Kurse werden für Koreki vorbereitet …");
+            if (Ausfuehren(php, Q(Path.Combine(App, "setup", "admin_einschreiben.php")), moodle, "admin_einschreiben.log") != 0)
+                Log("Einschreiben in die vorhandenen Kurse fehlgeschlagen, siehe logs/admin_einschreiben.log");
         }
 
         status("Webserver startet …");
@@ -248,6 +318,13 @@ static class Dienste
             Match m = Regex.Match(text, "'" + schluessel + "' => '([^']*)'");
             return m.Success ? m.Groups[1].Value : "";
         }
+        catch (Exception) { return ""; }
+    }
+
+    /// <summary>Schlüssel für den Dienst „Koreki“ (leer, wenn noch keiner angelegt ist).</summary>
+    public static string KorekiSchluessel()
+    {
+        try { return File.ReadAllText(Path.Combine(Daten, "koreki_token.txt")).Trim(); }
         catch (Exception) { return ""; }
     }
 
@@ -309,7 +386,7 @@ class Fenster : Form
     readonly Label status = new Label();
     readonly ProgressBar balken = new ProgressBar();
     readonly Button oeffnen = new Button(), ordner = new Button(), beenden = new Button();
-    readonly LinkLabel zugang = new LinkLabel();
+    readonly LinkLabel zugang = new LinkLabel(), koreki = new LinkLabel();
     readonly System.Windows.Forms.Timer cronTakt = new System.Windows.Forms.Timer();
     bool laeuft, beendet;
 
@@ -353,7 +430,7 @@ class Fenster : Form
         beenden.SetBounds(320, 160, 140, 34);
         beenden.Click += delegate { Close(); };
         zugang.Text = "Anmeldedaten anzeigen";
-        zugang.SetBounds(20, 202, 300, 22);
+        zugang.SetBounds(20, 202, 170, 22);
         zugang.Font = new Font("Segoe UI", 8.5f);
         zugang.LinkClicked += delegate
         {
@@ -361,13 +438,33 @@ class Fenster : Form
                 "\nPasswort: " + Dienste.Zugang("adminpass") + "\n\nNormalerweise brauchen Sie das nicht: " +
                 "„Moodle öffnen“ meldet Sie automatisch an.", "Anmeldedaten", MessageBoxButtons.OK, MessageBoxIcon.Information);
         };
+        koreki.Text = "Mit Koreki verbinden";
+        koreki.SetBounds(200, 202, 200, 22);
+        koreki.Font = new Font("Segoe UI", 8.5f);
+        koreki.LinkClicked += delegate
+        {
+            string schluessel = Dienste.KorekiSchluessel();
+            if (schluessel == "")
+            {
+                MessageBox.Show(this, "Der Schlüssel für Koreki wird beim Start von Moodle angelegt. Bitte warten, bis " +
+                    "„Moodle läuft“ erscheint, und es dann noch einmal versuchen.", "Koreki", MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
+            }
+            try { Clipboard.SetText(schluessel); } catch (Exception) { }
+            MessageBox.Show(this, "Koreki (https://koreki.org) kann Testversuche aus diesem Moodle holen und die bestätigten " +
+                "Punkte zurückschreiben.\n\nIn Koreki: Einstellungen › Moodle verbinden\n\nAdresse: http://127.0.0.1:" +
+                Programm.PORT + "\nSchlüssel: " + schluessel + "\n\nDer Schlüssel ist schon in der Zwischenablage – in Koreki " +
+                "einfügen. Er gilt nur für dieses Moodle; nicht weitergeben. Moodle muss laufen, solange Koreki darauf zugreift.",
+                "Mit Koreki verbinden", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        };
         Label wieder = new Label();
         wieder.Text = "Später wiederfinden: Symbol „KI-Kursbauer Lokal“ auf dem Desktop oder im Startmenü. " +
             "Moodle läuft, solange dieses Fenster offen ist – minimieren ist in Ordnung.";
         wieder.Font = new Font("Segoe UI", 8.5f);
         wieder.ForeColor = Color.DimGray;
         wieder.SetBounds(20, 452, 440, 36);
-        Controls.AddRange(new Control[] { titel, unter, status, balken, oeffnen, ordner, beenden, zugang, Kurzanleitung(), wieder });
+        Controls.AddRange(new Control[] { titel, unter, status, balken, oeffnen, ordner, beenden, zugang, koreki, Kurzanleitung(), wieder });
 
         // Fußzeile: Rechte und Lizenzen
         LinkLabel fuss = new LinkLabel();

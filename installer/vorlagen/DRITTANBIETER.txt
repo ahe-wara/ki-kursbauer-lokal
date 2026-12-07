@@ -11,6 +11,7 @@ Programm                     Version        Lizenz                     Quelle
 Moodle                       @MOODLE@  GNU GPL 3 oder später      https://github.com/moodle/moodle
 Kursbauer-Plugin             @KB@          GNU GPL 3 oder später      https://github.com/ahe-wara/moodle-local_kikursbauer
 (local_kikursbauer)                                                    Original: https://github.com/AndreasFranzSchweizer/moodle-local_kikursbauer
+Koreki-Plugin (local_koreki) @KOREKI@       GNU GPL 3 oder später      https://github.com/koreki-org/moodle-local_koreki
 Kursformat Tiles             @TILES@        GNU GPL 3 oder später      https://moodle.org/plugins/format_tiles
 Apache HTTP Server           2.4.71         Apache License 2.0         https://httpd.apache.org (Windows-Build: Apache Lounge)
 PHP                          8.4.28         PHP License 3.01           https://www.php.net
@@ -24,7 +25,7 @@ qrcode (npm)                 siehe Ordner   MIT                        https://g
 Visual C++ Laufzeit          –              Microsoft (weitergebbar)   https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files
 H5P-Inhaltstypen             siehe Moodle   je Inhaltstyp, meist MIT   https://h5p.org (in Moodle unter H5P › Inhaltstypen)
 
-Quelltext in genau der mitgelieferten Fassung: Moodle, Tiles und das Kursbauer-Plugin sind PHP und liegen als
+Quelltext in genau der mitgelieferten Fassung: Moodle, Tiles, das Kursbauer- und das Koreki-Plugin sind PHP und liegen als
 Quelltext im Programmordner. Für MariaDB und PyMuPDF liegen die Quelltext-Archive bei jeder Version von
 KI-Kursbauer Lokal unter https://github.com/ahe-wara/ki-kursbauer-lokal/releases. Die Bauanleitung des Installers steht im
 selben Repo.

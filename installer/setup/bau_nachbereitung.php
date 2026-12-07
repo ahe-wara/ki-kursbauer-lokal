@@ -32,3 +32,12 @@ $tiles = $DB->record_exists('external_services_functions', ['externalserviceid' 
     'functionname' => 'format_tiles_set_image']);
 cli_writeln("Kursbereich {$kat->id} „Meine Kurse“, Dienst KI-Kursbauer mit {$anzahl} Funktionen, Kachel-Icons: "
     . ($tiles ? 'ja' : 'NEIN'));
+
+// Koreki-Plugin: Dienst „Koreki“ muss aktiv sein (den Schlüssel erzeugt erst der erste Start beim Nutzer, koreki_zugang.php)
+$koreki = $DB->get_record('external_services', ['shortname' => 'local_koreki']);
+if (!$koreki || !$koreki->enabled) {
+    cli_error('Dienst „Koreki“ (local_koreki) fehlt oder ist nicht aktiv.');
+}
+$kfunktionen = $DB->count_records('external_services_functions', ['externalserviceid' => $koreki->id]);
+$krolle = $DB->record_exists('role', ['shortname' => 'koreki']);
+cli_writeln("Dienst Koreki mit {$kfunktionen} Funktionen, Rolle „Koreki“: " . ($krolle ? 'ja' : 'NEIN'));

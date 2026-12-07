@@ -1,4 +1,4 @@
-"""Baut den Windows-Installer „KI-Kursbauer Lokal“: Moodle 5.1 + Kursbauer + Tiles, vorinstalliert.
+"""Baut den Windows-Installer „KI-Kursbauer Lokal“: Moodle 5.1 + Kursbauer + Koreki-Plugin + Tiles, vorinstalliert.
 
     python installer/laden.py                # Bausteine laden (einmal)
     python installer/bauen.py entpacken      # Programmordner _bau/app zusammenstellen
@@ -96,11 +96,14 @@ def schritt_entpacken():
                                  weg=('mysql-test/', 'sql-bench/', 'include/', 'lib/libmariadb', 'lib/mysqlclient',
                                       'lib/mariadbclient', 'lib/mysqlservices', '.pdb', 'data/'))
     print('Python …');  entpacke('python-3.14.10-embed-amd64.zip', APP + '/python')
-    print('Moodle …');  entpacke('moodle-latest-501.zip', APP + '/moodle', 'moodle/',
+    print('Moodle …');  entpacke(laden.MOODLE_ZIP, APP + '/moodle', 'moodle/',
                                  weg=('.github/', 'node_modules/'))
     print('Tiles …');   entpacke('format_tiles-2026012570.zip', APP + '/moodle/public/course/format/tiles', 'tiles/')
     print('Kursbauer-Plugin …')
     entpacke(laden.KURSBAUER_ZIP, APP + '/moodle/public/local/kikursbauer', laden.KURSBAUER_ORDNER, weg=('.gitignore',))
+    print('Koreki-Plugin …')   # der Ordner muss „koreki“ heißen, im Archiv heißt er moodle-local_koreki-<Version>
+    entpacke(laden.KOREKI_PLUGIN_ZIP, APP + '/moodle/public/local/koreki', laden.KOREKI_PLUGIN_ORDNER,
+             weg=('.gitignore', '.gitattributes'))
     for d in ('apache/bin', 'php', 'mariadb/bin'):
         for dll in VC_DLLS:
             shutil.copy2('C:/Windows/System32/' + dll, f'{APP}/{d}/{dll}')
@@ -143,6 +146,7 @@ def lizenzen():
     werte = {
         '@MOODLE@': lies('/moodle/public/version.php', r"\$release\s*=\s*'([^ ']+)"),
         '@KB@': lies('/moodle/public/local/kikursbauer/version.php', r"release\s*=\s*'([^']+)"),
+        '@KOREKI@': lies('/moodle/public/local/koreki/version.php', r"release\s*=\s*'([^']+)"),
         '@TILES@': lies('/moodle/public/course/format/tiles/version.php', r'release\s*=\s*"([^"]+)'),
         '@PYMUPDF@': metadata.version('PyMuPDF'), '@NUMPY@': metadata.version('numpy'),
         '@NODE@': subprocess.run([NODE_EXE, '--version'], capture_output=True, text=True).stdout.strip().lstrip('v'),
@@ -394,7 +398,7 @@ def schritt_installer():
                   + glob.glob(r'C:\Program Files*\Inno Setup 7*\ISCC.exe'))
     if not iscc:
         raise SystemExit('Inno Setup 7 (ISCC.exe) nicht gefunden.')
-    neu = laden.plugin_neuigkeiten()          # vor jeder neuen Setup-Datei: gibt es beim Kollegen ein neueres Plugin?
+    neu = laden.plugin_neuigkeiten() + laden.koreki_plugin_neuigkeiten() + laden.moodle_neuigkeiten()   # Neues da?
     print(chr(10).join(['=' * 70, *neu, '=' * 70]) if neu else f"Kursbauer-Plugin {laden.KURSBAUER['tag']}: aktuell.")
     veraltet, meldung = laden.koreki_check()  # Koreki-Check im Paket aktuell? (wird bei Koreki gepflegt)
     print(chr(10).join(['=' * 70, meldung, '=' * 70]) if veraltet else meldung)
