@@ -40,6 +40,16 @@ und nicht die alte Arbeit. Eine alte Arbeit der Lehrkraft liefert nur **Stil, Um
 - **Aufgabenkopf:** „Aufgabe 1 – Thema“ links, „(_____ / 7 Punkte)“ rechts.
 - **Punkte hinter jeder Teilfrage:** `a) … (3 P)`. Der Generator prüft, dass die Summe der Teilpunkte die
   Aufgabenpunktzahl ergibt, und bricht sonst ab.
+- **Punkte = Zahl der Antwortelemente × fester Wert:** Jedes erwartete Element (Angabe, Lücke, Begriff, Vorteil,
+  Rechenschritt) bekommt **1 P oder 0,5 P**, die Teilaufgabe ist die Summe. Die Lösung nennt jedes Element mit seinem Wert,
+  immer als **Klammer am Ende**: „(Formel 1 P · Ergebnis 1 P · Einheit 0,5 P)“, „(je Lücke 0,5 P)“.
+  **Nicht:** „vier Lücken = 3 P, bei einem Fehler 2 P“ oder drei Teilleistungen für 2 P. Passt die Zahl nicht, die Aufgabe
+  anpassen (eine Lücke mehr, Punkte zwischen Teilaufgaben verschieben) – nicht die Bewertung verbiegen. Bei offener Auswahl
+  die **Anzahl in den Aufgabentext** schreiben („nennen Sie zwei Vorteile“).
+- **Nichts im Aufgabenblatt bearbeiten lassen:** kein „Markieren Sie in der Abbildung“, „Unterstreichen Sie“ oder
+  „Kreuzen Sie an“ – alles, was bewertet wird, steht auf dem Antwortbogen (sonst fehlt es im Scan).
+- **Fachlich gültige Beispieldaten:** Messwerte, Adressen, Mitschnitte und Rechenbeispiele nachrechnen, bevor sie in die
+  Arbeit kommen (z. B. Mindestlängen, Wertebereiche, Summen).
 - **Keine Antwortfelder zwischen den Aufgaben** (erleichtert Scan/OCR für eine KI-gestützte Korrektur): Alle Aufgaben stehen
   hintereinander.
 - **Antwortbogen als eigene Datei** „… - Antwortbogen“: die beschriebenen Bögen lassen sich so als **Stapel scannen**,
@@ -108,6 +118,28 @@ richtig ist „**Berechnen** Sie, wie viele Geräte sich betreiben lassen.“ Ke
   Was die Aufgabe nicht angibt, wird in der Lösung nicht abgezogen.
 - **Seitenkontrolle:** Nach dem Einfügen der Ausgangssituation prüfen, ob Aufgabe 1 noch auf Seite 1 passt. Mitschnitte so
   umbrechen, dass Word keine Zeile selbst bricht (bei Hex-Dumps etwa 20 Byte je Zeile).
+
+## Keine Antwort im Aufgabenblatt
+Kein Element der Musterlösung darf im Aufgabenblatt stehen oder sich daraus ablesen lassen. Typische Lecks (erfundene Beispiele):
+- **Einleitungssatz** nennt, was gefragt wird: „Das Notebook (IP 10.0.0.5) sendet …“ und dann „Geben Sie die Absenderadresse an“.
+- **Fachbegriff in der Frage**, der die Antwort ist oder sie zusammenfasst: „Beschreiben Sie das **Client-Server**-Prinzip und
+  nennen Sie die beiden Rollen“; „Erläutern Sie am Beispiel **10.0.0.5:443** den Begriff Socket“; „warum die Daten **nicht am
+  Stück** gesendet werden“ (= Segmentierung). Stattdessen neutral fragen („Beschreiben Sie, wie die Anfrage zum Server gelangt“,
+  „geben Sie den Socket an“).
+- **Beispielzeilen in Lückentabellen**, die eine andere Lücke vorwegnehmen (ein ausgefülltes „direkt verbunden“ in Zeile 1,
+  wenn Zeile 2 dasselbe abfragt).
+- **Signalwörter**, die eine Beurteilung vorwegnehmen: „**trotzdem**“, „**damit es funktioniert**“, „… **aber nicht**“, oder
+  „Nennen Sie eine neue Adresse“ direkt nach „Beurteilen Sie, ob es geht“. Beurteilung und Folgefrage in **eine** Teilaufgabe
+  legen („… und geben Sie gegebenenfalls … an“).
+- **Andere Teilaufgaben oder Aufgaben:** Kein Fragetext enthält die Lösung einer anderen Teilaufgabe. Fragt b nach der
+  Empfangsbestätigung, darf a nicht „die Aufgaben von TCP“ offen abfragen – lieber einen konkreten Fall vorgeben
+  („Ein Segment geht verloren … Erläutern Sie, wie …“).
+- **Sachverhalt in der Einleitung, der gefragt ist** (Weg eines Pakets, Eintrag eines Routers) – dann lieber neutral
+  „alle Router sind vollständig eingerichtet“.
+
+**Prüfschritt:** Jedes Lösungselement einzeln nehmen und im ganzen Aufgabenblatt (Ausgangssituation, alle Aufgaben,
+Abbildungen) danach suchen – auch sinngemäß. Ausnahme: Angaben, die ausdrücklich zum Nachschlagen dastehen (Tabelle mit Codes,
+Netzplan mit Adressen), solange die Aufgabe das Ablesen und Anwenden prüft.
 
 ## Nur behandelter Stoff
 Vor dem Schreiben prüfen, **welche Einheiten zum Prüfungstermin wirklich dran waren**. Themen späterer Einheiten dürfen weder
